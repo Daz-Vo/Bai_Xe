@@ -1,0 +1,246 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="820"
+        x:Class="app_tram.MainWindow"
+        Title="Trạm Kiểm Soát Bãi Đỗ Xe Thông Minh"
+        Width="1340" Height="860"
+        WindowStartupLocation="CenterScreen"
+        Background="#0B132B">
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <!-- 1. HEADER BAR -->
+        <Border Grid.Row="0" Background="#1C2541" Padding="18,12" BorderBrush="#3A506B" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <!-- Logo & Trạm -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Border Background="#3A506B" CornerRadius="8" Width="40" Height="40">
+                        <TextBlock Text="🛡️" FontSize="20" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="TRẠM BẢO VỆ KIỂM SOÁT BÃI XE" FontWeight="Bold" FontSize="18" Foreground="#FFFFFF"/>
+                        <TextBlock Text="Cổng Kiểm Soát • AI ALPR (YOLO) • Quẹt Thẻ NFC Một Chạm" FontSize="12" Foreground="#8D99AE"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Trạng thái kết nối Server -->
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                    <Border Background="#102A43" BorderBrush="#243B53" BorderThickness="1" CornerRadius="6" Padding="10,6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse x:Name="ElpServerStatus" Width="10" Height="10" Fill="#10B981"/>
+                            <TextBlock x:Name="TxtServerStatus" Text="Đã kết nối Server SQL (localhost:5125)" FontSize="12" Foreground="#D9E2EC" VerticalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <TextBlock x:Name="TxtDongHo" Text="14:00:00 - 01/11/2026" FontSize="16" FontWeight="SemiBold" Foreground="#64DFDF" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- 2. MAIN 2-LANE WORKSPACE -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,*" Margin="16" HorizontalAlignment="Stretch">
+            
+            <!-- ================= LÀN VÀO (CHECK-IN) ================= -->
+            <Border Grid.Column="0" Background="#1C2541" CornerRadius="12" Margin="0,0,8,0" Padding="16" BorderBrush="#2E4057" BorderThickness="1">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <!-- Tiêu đề Làn Vào -->
+                    <Border Grid.Row="0" Background="#0B3C5D" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="🟢" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="LÀN VÀO (CHECK - IN)" FontWeight="Bold" FontSize="15" Foreground="#E0FBFC"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="BARIE VÀO: ĐANG ĐÓNG" x:Name="TxtBarieVao" FontSize="12" Foreground="#98C1D9" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Nội dung Làn Vào -->
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel Spacing="14">
+                            <!-- Khung Camera YOLO Làn Vào Realtime -->
+                            <Border Background="#0F172A" CornerRadius="8" Height="200" BorderBrush="#0284C7" BorderThickness="1.5">
+                                <Grid>
+                                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="10,8" VerticalAlignment="Top" HorizontalAlignment="Left">
+                                        <Ellipse Width="8" Height="8" Fill="#EF4444"/>
+                                        <TextBlock Text="LIVE • CAMERA CỔNG VÀO (YOLOv8 ALPR)" FontSize="11" FontWeight="Bold" Foreground="#38BDF8"/>
+                                    </StackPanel>
+                                    
+                                    <!-- Khung nhận diện YOLO Biển số -->
+                                    <Border BorderBrush="#10B981" BorderThickness="2" CornerRadius="6" Width="200" Height="75" HorizontalAlignment="Center" VerticalAlignment="Center" Background="#09202C">
+                                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="2">
+                                            <TextBlock Text="🎯 YOLO: 98.6% CONFIDENCE" FontSize="10" Foreground="#10B981" HorizontalAlignment="Center"/>
+                                            <TextBlock x:Name="TxtCameraPlatePreview" Text="59-F1 888.88" FontWeight="ExtraBold" FontSize="20" Foreground="#FFFFFF" HorizontalAlignment="Center"/>
+                                        </StackPanel>
+                                    </Border>
+                                    
+                                    <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="10">
+                                        <TextBlock Text="Đổi xe tới:" FontSize="11" Foreground="#94A3B8" VerticalAlignment="Center"/>
+                                        <Button x:Name="BtnChupAnhVao" Content="🔄 Xe khác tới" Background="#1E293B" Foreground="#38BDF8" Padding="8,4" FontSize="11" Click="OnBtnChupAnhVaoClick"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <!-- Chọn loại phương tiện -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="1. Loại phương tiện:" FontSize="13" Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                <Grid ColumnDefinitions="*,*,*">
+                                    <RadioButton x:Name="RbXeMay" Grid.Column="0" Content="🏍️ Xe máy" IsChecked="True" Foreground="#FFFFFF" Margin="0,0,4,0"/>
+                                    <RadioButton x:Name="RbOTo" Grid.Column="1" Content="🚗 Ô tô" Foreground="#FFFFFF" Margin="0,0,4,0"/>
+                                    <RadioButton x:Name="RbXeDap" Grid.Column="2" Content="🚲 Xe đạp / điện" Foreground="#FFFFFF"/>
+                                </Grid>
+                            </StackPanel>
+
+                            <!-- Biển số xe quét được -->
+                            <StackPanel Spacing="6">
+                                <TextBlock Text="2. Biển số xe quét được (YOLO Realtime):" FontSize="13" Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                <TextBox x:Name="TxtBienSoVao" Text="59-F1 888.88" FontSize="20" FontWeight="Bold" Foreground="#38BDF8" Background="#0F172A" BorderBrush="#0284C7" Padding="10,8"/>
+                            </StackPanel>
+
+                            <!-- Đặt thẻ NFC -->
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="3. Đặt thẻ NFC vào vị trí đọc:" FontSize="13" Foreground="#CBD5E1" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Thẻ mới ngẫu nhiên" Background="#334155" Foreground="#94A3B8" Padding="8,2" FontSize="11" Click="OnBtnQuetTheNgauNhienVaoClick"/>
+                                </Grid>
+                                <TextBox x:Name="TxtMaTheNfcVao" Text="NFC-TAG-8888" FontSize="16" Foreground="#F8FAFC" Background="#0F172A" BorderBrush="#334155" Padding="10,6" PlaceholderText="Đầu đọc RFID tự động nhận thẻ..."/>
+                            </StackPanel>
+
+                            <!-- Thông báo kết quả xe vào -->
+                            <Border x:Name="BorderThongBaoVao" Background="#064E3B" CornerRadius="6" Padding="10" IsVisible="False">
+                                <TextBlock x:Name="TxtThongBaoVao" Text="Tạo phiếu gửi thành công!" Foreground="#34D399" FontSize="13" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Nút thao tác Xe Vào -->
+                    <Border Grid.Row="2" Margin="0,12,0,0">
+                        <Button x:Name="BtnChoXeVao" Content="🎯  TẠO PHIẾU GỬI XE &amp; MỞ BARIE" 
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Background="#059669" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" Padding="14"
+                                CornerRadius="8" Click="OnBtnChoXeVaoClick"/>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <!-- ================= LÀN RA (CHECK-OUT) ================= -->
+            <Border Grid.Column="1" Background="#1C2541" CornerRadius="12" Margin="8,0,0,0" Padding="16" BorderBrush="#2E4057" BorderThickness="1">
+                <Grid RowDefinitions="Auto,*,Auto">
+                    <!-- Tiêu đề Làn Ra -->
+                    <Border Grid.Row="0" Background="#78350F" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                <TextBlock Text="🔴" FontSize="14" VerticalAlignment="Center"/>
+                                <TextBlock Text="LÀN RA (CHECK - OUT)" FontWeight="Bold" FontSize="15" Foreground="#FEF3C7"/>
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="BARIE RA: ĐANG ĐÓNG" x:Name="TxtBarieRa" FontSize="12" Foreground="#FDE68A" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+
+                    <!-- Nội dung Làn Ra -->
+                    <ScrollViewer Grid.Row="1">
+                        <StackPanel Spacing="14">
+                            <!-- Quẹt thẻ NFC ra -->
+                            <StackPanel Spacing="6">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <TextBlock Text="1. Áp Thẻ NFC vào đầu đọc:" FontSize="13" Foreground="#CBD5E1" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                    <Button Grid.Column="1" Content="Quẹt thử thẻ vừa vào" Background="#334155" Foreground="#94A3B8" Padding="8,2" FontSize="11" Click="OnBtnQuetThuTheRaClick"/>
+                                </Grid>
+                                <TextBox x:Name="TxtMaTheNfcRa" FontSize="16" Foreground="#F8FAFC" Background="#0F172A" BorderBrush="#D97706" Padding="10,6" PlaceholderText="Áp thẻ NFC để tìm phiếu gửi..." KeyDown="OnTxtMaTheNfcRaKeyDown"/>
+                            </StackPanel>
+
+                            <!-- Khung so sánh Biển số Phiếu vs Camera Ra -->
+                            <Grid ColumnDefinitions="*,*">
+                                <!-- Thông tin phiếu tìm được từ thẻ -->
+                                <Border Grid.Column="0" Background="#0F172A" CornerRadius="8" Margin="0,0,4,0" Padding="12" BorderBrush="#334155" BorderThickness="1">
+                                    <StackPanel Spacing="6">
+                                        <TextBlock Text="BIỂN SỐ TRONG PHIẾU" FontSize="11" Foreground="#94A3B8" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="TxtBienSoDoiSoat" Text="---" FontSize="22" FontWeight="Bold" Foreground="#38BDF8"/>
+                                        <TextBlock x:Name="TxtGioVaoDoiSoat" Text="Vào: ---" FontSize="11" Foreground="#64748B"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Biển số do camera quét xe đang đỗ -->
+                                <Border Grid.Column="1" Background="#0F172A" CornerRadius="8" Margin="4,0,0,0" Padding="12" BorderBrush="#334155" BorderThickness="1">
+                                    <StackPanel Spacing="6">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="CAMERA CỔNG RA QUÉT" FontSize="11" Foreground="#94A3B8" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <Button Grid.Column="1" Content="Mô phỏng sai xe" Background="#334155" Foreground="#F87171" Padding="6,2" FontSize="10" Click="OnBtnGiaLapSaiBienSoClick"/>
+                                        </Grid>
+                                        <TextBox x:Name="TxtBienSoRaDoiSoat" Text="" FontSize="20" FontWeight="Bold" Foreground="#FBBF24" Background="#1E293B" BorderBrush="#D97706" Padding="6,4"/>
+                                        <TextBlock x:Name="TxtGioRaDoiSoat" Text="Ra: ---" FontSize="11" Foreground="#64748B"/>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- HUY HIỆU ĐỐI SOÁT BIỂN SỐ (BÁO XANH / BÁO ĐỎ) -->
+                            <Border x:Name="BorderTrangThaiKhop" Background="#1E293B" CornerRadius="8" Padding="12" BorderThickness="2" BorderBrush="#334155">
+                                <TextBlock x:Name="TxtTrangThaiKhop" Text="Đang chờ áp thẻ NFC để đối soát..." FontSize="14" FontWeight="Bold" Foreground="#94A3B8" HorizontalAlignment="Center"/>
+                            </Border>
+
+                            <!-- Khung Tiền Phí Cần Thu -->
+                            <Border Background="#1E293B" CornerRadius="8" Padding="14" BorderBrush="#F59E0B" BorderThickness="1.5">
+                                <Grid ColumnDefinitions="*,Auto">
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="SỐ TIỀN CẦN THU:" FontSize="12" Foreground="#CBD5E1" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="TxtChiTietThoiGian" Text="Thời gian gửi: ---" FontSize="11" Foreground="#94A3B8"/>
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="1" x:Name="TxtSoTienThu" Text="0 đ" FontSize="28" FontWeight="ExtraBold" Foreground="#F59E0B" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- Thông báo kết quả xe ra -->
+                            <Border x:Name="BorderThongBaoRa" Background="#064E3B" CornerRadius="6" Padding="10" IsVisible="False">
+                                <TextBlock x:Name="TxtThongBaoRa" Text="Xe ra thành công!" Foreground="#34D399" FontSize="13" TextWrapping="Wrap"/>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- Nút thao tác Xe Ra -->
+                    <Border Grid.Row="2" Margin="0,12,0,0">
+                        <Button x:Name="BtnChoXeRa" Content="💰  XÁC NHẬN THU TIỀN, XE RA &amp; MỞ BARIE" 
+                                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Background="#D97706" Foreground="#FFFFFF" FontWeight="Bold" FontSize="16" Padding="14"
+                                CornerRadius="8" Click="OnBtnChoXeRaClick"/>
+                    </Border>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- 3. FOOTER STATS BAR -->
+        <Border Grid.Row="2" Background="#1C2541" Padding="16,10" BorderBrush="#3A506B" BorderThickness="0,1,0,0">
+            <Grid ColumnDefinitions="*,*,*,*">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="🅿️" FontSize="18" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="XE ĐANG GỬI" FontSize="10" Foreground="#8D99AE" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TxtXeDangGui" Text="0 xe" FontSize="16" FontWeight="Bold" Foreground="#64DFDF"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="📥" FontSize="18" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="LƯỢT VÀO HÔM NAY" FontSize="10" Foreground="#8D99AE" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TxtXeVaoHomNay" Text="0 lượt" FontSize="16" FontWeight="Bold" Foreground="#34D399"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="📤" FontSize="18" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="LƯỢT RA HÔM NAY" FontSize="10" Foreground="#8D99AE" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TxtXeRaHomNay" Text="0 lượt" FontSize="16" FontWeight="Bold" Foreground="#FBBF24"/>
+                    </StackPanel>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+                    <TextBlock Text="💵" FontSize="18" VerticalAlignment="Center"/>
+                    <StackPanel>
+                        <TextBlock Text="DOANH THU CA" FontSize="10" Foreground="#8D99AE" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="TxtDoanhThuHomNay" Text="0 đ" FontSize="16" FontWeight="Bold" Foreground="#F43F5E"/>
+                    </StackPanel>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
