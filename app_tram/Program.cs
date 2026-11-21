@@ -1,24 +1,56 @@
-﻿using Avalonia;
 using System;
+using System.Linq;
+using System.Windows.Forms;
 
 namespace app_tram;
 
-class Program
+internal static class Program
 {
-    // Initialization code. Don't use any Avalonia, third-party APIs or any
-    // SynchronizationContext-reliant code before AppMain is called: things aren't initialized
-    // yet and stuff might break.
+    /// <summary>
+    ///  Điểm khởi chạy chính của ứng dụng Trạm Kiểm Soát.
+    /// </summary>
     [STAThread]
-    public static void Main(string[] args) => BuildAvaloniaApp()
-        .StartWithClassicDesktopLifetime(args);
+    static void Main(string[] args)
+    {
+        ApplicationConfiguration.Initialize();
 
-    // Avalonia configuration, don't remove; also used by visual designer.
-    public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<App>()
-            .UsePlatformDetect()
-#if DEBUG
-            .WithDeveloperTools()
-#endif
-            .WithInterFont()
-            .LogToTrace();
+        // Kiểm tra nếu có tham số dòng lệnh gán chế độ làn: ví dụ "app_tram.exe --ra" hoặc "app_tram.exe --vao"
+        string? cheDoLanThamSo = null;
+        if (args != null && args.Length > 0)
+        {
+            if (args.Any(a => a.Equals("--ra", StringComparison.OrdinalIgnoreCase) || 
+                              a.Equals("--lan=ra", StringComparison.OrdinalIgnoreCase) || 
+                              a.Equals("-ra", StringComparison.OrdinalIgnoreCase) ||
+                              a.Equals("/ra", StringComparison.OrdinalIgnoreCase)))
+            {
+                cheDoLanThamSo = "Ra";
+            }
+            else if (args.Any(a => a.Equals("--vao", StringComparison.OrdinalIgnoreCase) || 
+                                   a.Equals("--lan=vao", StringComparison.OrdinalIgnoreCase) || 
+                                   a.Equals("-vao", StringComparison.OrdinalIgnoreCase) ||
+                                   a.Equals("/vao", StringComparison.OrdinalIgnoreCase)))
+            {
+                cheDoLanThamSo = "Vao";
+            }
+        }
+
+        while (true)
+        {
+            using var formDangNhap = new FormDangNhap();
+            if (formDangNhap.ShowDialog() != DialogResult.OK || formDangNhap.NguoiDungDangNhap == null)
+            {
+                // Người dùng hủy bỏ hoặc đóng form đăng nhập -> Thoát ứng dụng
+                break;
+            }
+
+            using var formTram = new FormTramKiemSoat(formDangNhap.NguoiDungDangNhap, cheDoLanThamSo);
+            Application.Run(formTram);
+
+            // Nếu nhân viên yêu cầu đăng xuất ca trực, vòng lặp quay lại FormDangNhap
+            if (!formTram.YeuCauDangXuat)
+            {
+                break;
+            }
+        }
+    }
 }

@@ -1,0 +1,39 @@
+## Build and Output directories
+bin/
+obj/
+out/
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+
+## Visual Studio
+.vs/
+*.user
+*.userosscache
+*.suo
+*.userprefs
+*.sln.docstates
+
+## Local configuration files
+cauhinh_tram.json
+appsettings.Development.json
+
+## Visual Studio Code
+.vscode/
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.useroptions
+
+## JetBrains Rider
+.idea/
+*.sln.iml
+
+## Windows thumbnail cache & logs
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+*.log

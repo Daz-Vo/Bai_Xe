@@ -1,0 +1,6 @@
+﻿@WebAdmin_HostAddress = http://localhost:5125
+
+GET {{WebAdmin_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
