@@ -362,7 +362,7 @@ partial class FormTramKiemSoat
         lblTieuDeLichSuVao.Name = "lblTieuDeLichSuVao";
         lblTieuDeLichSuVao.Size = new System.Drawing.Size(185, 15);
         lblTieuDeLichSuVao.TabIndex = 10;
-        lblTieuDeLichSuVao.Text = "📋 Các lượt xe vừa vào trong ca:";
+        lblTieuDeLichSuVao.Text = "📋 Các lượt xe vào trong ngày:";
         // 
         // lblThongBaoVao
         // 
@@ -572,7 +572,7 @@ partial class FormTramKiemSoat
         lblTieuDeLichSuRa.Name = "lblTieuDeLichSuRa";
         lblTieuDeLichSuRa.Size = new System.Drawing.Size(176, 15);
         lblTieuDeLichSuRa.TabIndex = 8;
-        lblTieuDeLichSuRa.Text = "📋 Các lượt xe vừa ra trong ca:";
+        lblTieuDeLichSuRa.Text = "📋 Các lượt xe ra trong ngày:";
         // 
         // lblThongBaoRa
         // 

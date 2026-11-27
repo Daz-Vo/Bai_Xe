@@ -104,3 +104,24 @@ public class ThongTinVeThangDto
     public bool TrangThai { get; set; }
     public string? GhiChu { get; set; }
 }
+
+public class XuLyMatTheDto
+{
+    public Guid PhienGuiXeId { get; set; }
+    public decimal PhiDenBu { get; set; } = 50000;
+    public Guid? NhanVienRaId { get; set; }
+    public string? GhiChu { get; set; }
+}
+
+public class XeGuiQuaHanDto
+{
+    public Guid Id { get; set; }
+    public string BienSo { get; set; } = string.Empty;
+    public string MaTheNfc { get; set; } = string.Empty;
+    public string TenLoaiXe { get; set; } = string.Empty;
+    public DateTime ThoiGianVao { get; set; }
+    public double SoGioGui { get; set; }
+    public double SoNgayGui { get; set; }
+    public string MucDoCanhBao { get; set; } = "Qua24h"; // "Qua24h", "Qua3Ngay", "Qua7Ngay"
+    public string? GhiChu { get; set; }
+}

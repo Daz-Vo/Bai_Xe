@@ -54,6 +54,7 @@ public partial class FormTramKiemSoat : Form
         NhanVienHienTai = nhanVien;
         InitializeComponent();
         KhoiTaoSuKienLanVao();
+        KhoiTaoSuKienLanRa();
         KhoiTaoNfcTimer();
         _nfcService.OnTheQuet += XuLyDuLieuTheQuetTuUsb;
 
@@ -459,7 +460,7 @@ public partial class FormTramKiemSoat : Form
 
             HienThongBaoHeThong("🟢 LÀN VÀO (CHECK - IN): Sẵn sàng kiểm soát xe vào • Camera AI tự động quét biển số", LoaiThongBao.BinhThuong);
 
-            _ = TaiLichSuVao();
+            _ = TaiLichSuVao(lamMoi: true);
         }
         else
         {
@@ -474,7 +475,7 @@ public partial class FormTramKiemSoat : Form
 
             HienThongBaoHeThong("🟡 LÀN RA (CHECK - OUT): Sẵn sàng kiểm soát xe ra • Quẹt thẻ NFC để đối soát biển số", LoaiThongBao.BinhThuong);
 
-            _ = TaiLichSuRa();
+            _ = TaiLichSuRa(lamMoi: true);
         }
 
         CanChinhViTriTieuDe();

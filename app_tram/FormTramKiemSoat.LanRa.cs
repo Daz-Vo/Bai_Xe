@@ -1,9 +1,11 @@
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using app_tram.AI;
+using app_tram.Models;
 using WebAdmin.DTOs;
 
 namespace app_tram;
@@ -14,6 +16,46 @@ namespace app_tram;
 public partial class FormTramKiemSoat
 {
     #region --- NGHIỆP VỤ & SỰ KIỆN LÀN RA (CHECK - OUT) ---
+
+    private readonly BindingList<LichSuXeRaModel> _danhSachLichSuRa = new();
+    private bool _dangTaiThemRa = false;
+    private bool _hetDuLieuRa = false;
+    private bool _daCauHinhCotRa = false;
+    private const int SO_LUONG_TRANG_RA = 20;
+
+    private void KhoiTaoSuKienLanRa()
+    {
+        txtBienSoRaDoiSoat.TextChanged += txtBienSoRaDoiSoat_TextChanged;
+        btnGiaLapSaiBienSo.Click += btnGiaLapSaiBienSo_Click;
+
+        dgvLichSuRa.DataSource = _danhSachLichSuRa;
+        CauHinhCotDgvRa();
+
+        dgvLichSuRa.Scroll += (s, e) =>
+        {
+            if (e.ScrollOrientation == ScrollOrientation.VerticalScroll)
+            {
+                KiemTraVaTaiThemRa();
+            }
+        };
+
+        dgvLichSuRa.MouseWheel += (s, e) =>
+        {
+            KiemTraVaTaiThemRa();
+        };
+    }
+
+    private void CauHinhCotDgvRa()
+    {
+        if (_daCauHinhCotRa || dgvLichSuRa.Columns.Count == 0) return;
+        if (dgvLichSuRa.Columns["BienSo"] is { } colBienSo) colBienSo.HeaderText = "Biển số";
+        if (dgvLichSuRa.Columns["LoaiXe"] is { } colLoaiXe) colLoaiXe.HeaderText = "Loại xe";
+        if (dgvLichSuRa.Columns["ThoiGianVao"] is { } colThoiGianVao) colThoiGianVao.HeaderText = "Giờ vào";
+        if (dgvLichSuRa.Columns["ThoiGianRa"] is { } colThoiGianRa) colThoiGianRa.HeaderText = "Giờ ra";
+        if (dgvLichSuRa.Columns["SoTien"] is { } colSoTien) colSoTien.HeaderText = "Tiền thu";
+        if (dgvLichSuRa.Columns["MaThe"] is { } colMaThe) colMaThe.HeaderText = "Mã thẻ";
+        _daCauHinhCotRa = true;
+    }
 
     private void txtBienSoRaDoiSoat_TextChanged(object? sender, EventArgs e)
     {
@@ -190,7 +232,22 @@ public partial class FormTramKiemSoat
             lblTrangThaiKhop.BackColor = Color.FromArgb(30, 41, 59);
             lblTrangThaiKhop.ForeColor = Color.FromArgb(148, 163, 184);
 
-            await TaiLichSuRa();
+            if (_phienDangDoiSoat != null)
+            {
+                ThemVaoDauLichSuRa(new LichSuXeRaModel
+                {
+                    BienSo = _phienDangDoiSoat.BienSo,
+                    LoaiXe = _phienDangDoiSoat.LoaiXe?.TenLoaiXe ?? "Xe máy",
+                    ThoiGianVao = _phienDangDoiSoat.ThoiGianVao.ToLocalTime().ToString("HH:mm:ss"),
+                    ThoiGianRa = DateTime.Now.ToString("HH:mm:ss dd/MM"),
+                    SoTien = (_ketQuaTinhTienHienTai?.SoTienPhaiThu ?? 0).ToString("N0") + " đ",
+                    MaThe = string.IsNullOrEmpty(_phienDangDoiSoat.TheNfcId) ? "---" : _phienDangDoiSoat.TheNfcId
+                });
+            }
+            else
+            {
+                await TaiLichSuRa(lamMoi: true);
+            }
             await CapNhatThongKe();
         }
         catch (Exception ex)
@@ -214,14 +271,31 @@ public partial class FormTramKiemSoat
         HienThongBaoHeThong(thongBao, thanhCong ? LoaiThongBao.ThanhCong : LoaiThongBao.Loi);
     }
 
-    private async Task TaiLichSuRa()
+    private async Task TaiLichSuRa(bool lamMoi = false)
     {
+        if (_dangTaiThemRa) return;
+
+        if (lamMoi)
+        {
+            _hetDuLieuRa = false;
+            this.Invoke(() => _danhSachLichSuRa.Clear());
+        }
+
+        if (_hetDuLieuRa) return;
+
+        _dangTaiThemRa = true;
         try
         {
-            var danhSach = await _dbService.LayDanhSachXeRaGanDay(15);
+            int boQua = _danhSachLichSuRa.Count;
+            var danhSach = await _dbService.LayDanhSachXeRaGanDay(boQua, SO_LUONG_TRANG_RA);
             if (this.IsDisposed) return;
 
-            var duLieu = danhSach.Select(p => new
+            if (danhSach.Count < SO_LUONG_TRANG_RA)
+            {
+                _hetDuLieuRa = true;
+            }
+
+            var items = danhSach.Select(p => new LichSuXeRaModel
             {
                 BienSo = p.BienSo,
                 LoaiXe = p.LoaiXe?.TenLoaiXe ?? "Xe máy",
@@ -233,22 +307,177 @@ public partial class FormTramKiemSoat
 
             this.Invoke(() =>
             {
-                dgvLichSuRa.DataSource = duLieu;
-                if (dgvLichSuRa.Columns["BienSo"] is var colBienSo && colBienSo != null)
-                    colBienSo.HeaderText = "Biển số";
-                if (dgvLichSuRa.Columns["LoaiXe"] is var colLoaiXe && colLoaiXe != null)
-                    colLoaiXe.HeaderText = "Loại xe";
-                if (dgvLichSuRa.Columns["ThoiGianVao"] is var colThoiGianVao && colThoiGianVao != null)
-                    colThoiGianVao.HeaderText = "Giờ vào";
-                if (dgvLichSuRa.Columns["ThoiGianRa"] is var colThoiGianRa && colThoiGianRa != null)
-                    colThoiGianRa.HeaderText = "Giờ ra";
-                if (dgvLichSuRa.Columns["SoTien"] is var colSoTien && colSoTien != null)
-                    colSoTien.HeaderText = "Tiền thu";
-                if (dgvLichSuRa.Columns["MaThe"] is var colMaThe && colMaThe != null)
-                    colMaThe.HeaderText = "Mã thẻ";
+                foreach (var item in items)
+                {
+                    _danhSachLichSuRa.Add(item);
+                }
+                CauHinhCotDgvRa();
             });
         }
         catch { }
+        finally
+        {
+            _dangTaiThemRa = false;
+        }
+    }
+
+    private void KiemTraVaTaiThemRa()
+    {
+        if (_dangTaiThemRa || _hetDuLieuRa || dgvLichSuRa.Rows.Count == 0) return;
+
+        try
+        {
+            int visibleRows = dgvLichSuRa.DisplayedRowCount(false);
+            int firstVisibleRow = dgvLichSuRa.FirstDisplayedScrollingRowIndex;
+            if (firstVisibleRow < 0) return;
+
+            // Khi người dùng cuộn đến gần cuối (còn cách dòng cuối cùng <= 3 hàng)
+            if (firstVisibleRow + visibleRows >= dgvLichSuRa.Rows.Count - 3)
+            {
+                _ = TaiLichSuRa(lamMoi: false);
+            }
+        }
+        catch { }
+    }
+
+    private void ThemVaoDauLichSuRa(LichSuXeRaModel item)
+    {
+        this.Invoke(() =>
+        {
+            _danhSachLichSuRa.Insert(0, item);
+            CauHinhCotDgvRa();
+            if (dgvLichSuRa.Rows.Count > 0 && dgvLichSuRa.FirstDisplayedScrollingRowIndex <= 1)
+            {
+                dgvLichSuRa.FirstDisplayedScrollingRowIndex = 0;
+            }
+        });
+    }
+
+    /// <summary>
+    /// Xử lý sự cố khách hàng báo mất thẻ tại Làn Ra (Phím F8)
+    /// </summary>
+    public async Task MoGiaoDienXuLyMatTheAsync()
+    {
+        try
+        {
+            using var formPrompt = new Form
+            {
+                Text = "Xử Lý Sự Cố Mất Thẻ NFC (Phím F8)",
+                Width = 520,
+                Height = 350,
+                StartPosition = FormStartPosition.CenterParent,
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                MaximizeBox = false,
+                MinimizeBox = false,
+                BackColor = Color.FromArgb(15, 23, 42),
+                ForeColor = Color.White
+            };
+
+            var lblHeader = new Label
+            {
+                Text = "⚠️ QUY TRÌNH XỬ LÝ KHÁCH BÁO MẤT THẺ VÉ LƯỢT",
+                Font = new Font("Segoe UI", 11, FontStyle.Bold),
+                ForeColor = Color.FromArgb(251, 191, 36),
+                Dock = DockStyle.Top,
+                Height = 35,
+                TextAlign = ContentAlignment.MiddleCenter
+            };
+
+            var lblBienSo = new Label { Text = "Nhập Biển Số Xe Cần Tìm:", Top = 45, Left = 25, Width = 200, ForeColor = Color.FromArgb(148, 163, 184) };
+            var txtBienSo = new TextBox { Top = 70, Left = 25, Width = 450, Font = new Font("Segoe UI", 12, FontStyle.Bold), CharacterCasing = CharacterCasing.Upper, BackColor = Color.FromArgb(30, 41, 59), ForeColor = Color.White };
+
+            var lblPhi = new Label { Text = "Phí Đền Bù Mất Thẻ (VNĐ):", Top = 115, Left = 25, Width = 200, ForeColor = Color.FromArgb(148, 163, 184) };
+            var txtPhi = new TextBox { Text = "50000", Top = 140, Left = 25, Width = 450, Font = new Font("Segoe UI", 12, FontStyle.Bold), BackColor = Color.FromArgb(30, 41, 59), ForeColor = Color.FromArgb(52, 211, 153) };
+
+            var lblGhiChu = new Label { Text = "Ghi Chú Xác Minh (CCCD / Giấy tờ xe):", Top = 180, Left = 25, Width = 300, ForeColor = Color.FromArgb(148, 163, 184) };
+            var txtGhiChu = new TextBox { Top = 205, Left = 25, Width = 450, BackColor = Color.FromArgb(30, 41, 59), ForeColor = Color.White };
+
+            var btnXacNhan = new Button
+            {
+                Text = "🔍 Tìm Kiếm & Xác Nhận Cho Xe Ra",
+                Top = 250,
+                Left = 110,
+                Width = 240,
+                Height = 38,
+                BackColor = Color.FromArgb(217, 119, 6),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold)
+            };
+
+            var btnHuy = new Button
+            {
+                Text = "Hủy Bỏ",
+                Top = 250,
+                Left = 360,
+                Width = 115,
+                Height = 38,
+                BackColor = Color.FromArgb(51, 65, 85),
+                ForeColor = Color.White,
+                FlatStyle = FlatStyle.Flat
+            };
+
+            btnHuy.Click += (s, e) => formPrompt.DialogResult = DialogResult.Cancel;
+            btnXacNhan.Click += async (s, e) =>
+            {
+                var bs = txtBienSo.Text.Trim();
+                if (string.IsNullOrWhiteSpace(bs))
+                {
+                    MessageBox.Show("Vui lòng nhập biển số xe để tìm kiếm!", "Thông Báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var danhSach = await _dbService.LayDanhSachXeDangGuiAsync(bs);
+                if (danhSach.Count == 0)
+                {
+                    MessageBox.Show($"Không tìm thấy xe nào có biển số [{bs}] đang gửi trong bãi!", "Không Tìm Thấy", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+                var phien = danhSach[0];
+                decimal.TryParse(txtPhi.Text, out var phiDenBu);
+                if (phiDenBu <= 0) phiDenBu = 50000;
+
+                var gioVaoStr = phien.ThoiGianVao.ToLocalTime().ToString("HH:mm dd/MM/yyyy");
+                var xacNhan = MessageBox.Show(
+                    $"Đã tìm thấy xe đang gửi:\n" +
+                    $"- Biển số: {phien.BienSo}\n" +
+                    $"- Loại xe: {phien.LoaiXe?.TenLoaiXe ?? "Không xác định"}\n" +
+                    $"- Thời gian vào: {gioVaoStr}\n" +
+                    $"- Mã thẻ bị mất: {phien.TheNfcId}\n" +
+                    $"- Phí đền bù thẻ: {phiDenBu:N0} đ\n\n" +
+                    $"Xác nhận thu tiền đền bù, khóa thẻ cũ và mở Barie cho xe ra?",
+                    "Xác Nhận Xử Lý Mất Thẻ",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                if (xacNhan == DialogResult.Yes)
+                {
+                    var kq = await _dbService.XuLyMatTheAsync(phien.Id, phiDenBu, txtGhiChu.Text.Trim(), NhanVienHienTai?.Id);
+                    HienThongBaoRa($"✅ {kq.ThongBao}", true);
+                    HienThongBaoHeThong($"✅ Đã xử lý sự cố mất thẻ cho xe [{phien.BienSo}]. Thu tổng cộng: {kq.SoTien:N0}đ", LoaiThongBao.ThanhCong);
+                    await TaiLichSuRa(lamMoi: true);
+                    await CapNhatThongKe();
+                    formPrompt.DialogResult = DialogResult.OK;
+                }
+            };
+
+            formPrompt.Controls.Add(lblHeader);
+            formPrompt.Controls.Add(lblBienSo);
+            formPrompt.Controls.Add(txtBienSo);
+            formPrompt.Controls.Add(lblPhi);
+            formPrompt.Controls.Add(txtPhi);
+            formPrompt.Controls.Add(lblGhiChu);
+            formPrompt.Controls.Add(txtGhiChu);
+            formPrompt.Controls.Add(btnXacNhan);
+            formPrompt.Controls.Add(btnHuy);
+
+            formPrompt.ShowDialog(this);
+        }
+        catch (Exception ex)
+        {
+            HienThongBaoRa($"❌ Lỗi xử lý mất thẻ: {ex.Message}", false);
+        }
     }
 
     #endregion

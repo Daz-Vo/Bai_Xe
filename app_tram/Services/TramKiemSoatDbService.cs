@@ -160,16 +160,34 @@ public class TramKiemSoatDbService
     }
 
     /// <summary>
-    /// Lấy danh sách lượt xe vào gần đây trong ca trực
+    /// Lấy danh sách lượt xe vào trong ngày hôm nay theo phân trang (skip / take)
     /// </summary>
-    public async Task<List<PhienGuiXe>> LayDanhSachXeVaoGanDay(int soLuong = 10)
+    public async Task<List<PhienGuiXe>> LayDanhSachXeVaoGanDay(int boQua = 0, int soLuong = 20)
     {
         try
         {
             using var context = TaoDbContext();
+            var dauNgayUtc = DateTime.Today.ToUniversalTime();
+
+            var queryHomNay = context.PhienGuiXe
+                .Include(p => p.LoaiXe)
+                .Where(p => p.ThoiGianVao >= dauNgayUtc);
+
+            var countHomNay = await queryHomNay.CountAsync();
+            if (countHomNay > 0)
+            {
+                return await queryHomNay
+                    .OrderByDescending(p => p.ThoiGianVao)
+                    .Skip(boQua)
+                    .Take(soLuong)
+                    .ToListAsync();
+            }
+
+            // Fallback nếu hôm nay chưa có lượt xe nào (chế độ kiểm thử/dữ liệu cũ)
             return await context.PhienGuiXe
                 .Include(p => p.LoaiXe)
                 .OrderByDescending(p => p.ThoiGianVao)
+                .Skip(boQua)
                 .Take(soLuong)
                 .ToListAsync();
         }
@@ -180,17 +198,35 @@ public class TramKiemSoatDbService
     }
 
     /// <summary>
-    /// Lấy danh sách lượt xe ra gần đây trong ca trực
+    /// Lấy danh sách lượt xe ra trong ngày hôm nay theo phân trang (skip / take)
     /// </summary>
-    public async Task<List<PhienGuiXe>> LayDanhSachXeRaGanDay(int soLuong = 10)
+    public async Task<List<PhienGuiXe>> LayDanhSachXeRaGanDay(int boQua = 0, int soLuong = 20)
     {
         try
         {
             using var context = TaoDbContext();
+            var dauNgayUtc = DateTime.Today.ToUniversalTime();
+
+            var queryHomNay = context.PhienGuiXe
+                .Include(p => p.LoaiXe)
+                .Where(p => p.TrangThai == "DaRa" && p.ThoiGianRa != null && p.ThoiGianRa >= dauNgayUtc);
+
+            var countHomNay = await queryHomNay.CountAsync();
+            if (countHomNay > 0)
+            {
+                return await queryHomNay
+                    .OrderByDescending(p => p.ThoiGianRa)
+                    .Skip(boQua)
+                    .Take(soLuong)
+                    .ToListAsync();
+            }
+
+            // Fallback nếu hôm nay chưa có lượt xe nào (chế độ kiểm thử/dữ liệu cũ)
             return await context.PhienGuiXe
                 .Include(p => p.LoaiXe)
                 .Where(p => p.TrangThai == "DaRa" && p.ThoiGianRa != null)
                 .OrderByDescending(p => p.ThoiGianRa)
+                .Skip(boQua)
                 .Take(soLuong)
                 .ToListAsync();
         }
@@ -485,9 +521,22 @@ public class TramKiemSoatDbService
             }
         }
 
-        var bangGia = await context.BangGia.FirstOrDefaultAsync(b => b.LoaiXeId == phienGuiXe.LoaiXeId);
         var thoiGianRa = DateTime.UtcNow;
-        var soTien = _tinhTienService.TinhTienGuiXe(bangGia ?? new BangGia { GiaCoBan = 5000 }, phienGuiXe.ThoiGianVao, thoiGianRa, "VangLai");
+        decimal soTien = 0;
+
+        // 1. Kiểm tra xem thẻ này có phải là Vé Tháng còn hạn hay không
+        var veThang = await context.VeThang
+            .FirstOrDefaultAsync(v => v.TheNfcId == maTheTrim && v.TrangThai);
+
+        if (veThang != null && veThang.ApDungChoLoaiXe(phienGuiXe.LoaiXeId) && veThang.NgayHetHan >= thoiGianRa)
+        {
+            soTien = 0m; // Vé tháng miễn phí lượt gửi
+        }
+        else
+        {
+            var bangGia = await context.BangGia.FirstOrDefaultAsync(b => b.LoaiXeId == phienGuiXe.LoaiXeId);
+            soTien = _tinhTienService.TinhTienGuiXe(bangGia ?? new BangGia { GiaCoBan = 5000 }, phienGuiXe.ThoiGianVao, thoiGianRa, "VangLai");
+        }
 
         phienGuiXe.ThoiGianRa = thoiGianRa;
         phienGuiXe.NhanVienRaId = dto.NhanVienRaId;
@@ -503,6 +552,71 @@ public class TramKiemSoatDbService
             SoTien = phienGuiXe.SoTien,
             ThoiGianRa = phienGuiXe.ThoiGianRa.Value
         };
+    }
+
+    /// <summary>
+    /// Xử lý sự cố mất thẻ vé lượt: tính phí gửi + phí đền bù mất thẻ, khóa thẻ cũ và cho xe ra
+    /// </summary>
+    public async Task<KetQuaXeRaDto> XuLyMatTheAsync(Guid phienId, decimal phiDenBu, string? ghiChu, Guid? nhanVienId)
+    {
+        using var context = TaoDbContext();
+        var phien = await context.PhienGuiXe
+            .Include(p => p.LoaiXe)
+            .FirstOrDefaultAsync(p => p.Id == phienId && p.TrangThai == "DangGui");
+
+        if (phien == null)
+        {
+            throw new Exception("Không tìm thấy phiên gửi xe đang hoạt động trong bãi!");
+        }
+
+        var bangGia = await context.BangGia.FirstOrDefaultAsync(b => b.LoaiXeId == phien.LoaiXeId);
+        var thoiGianRa = DateTime.UtcNow;
+        var phiGui = _tinhTienService.TinhTienGuiXe(bangGia ?? new BangGia { GiaCoBan = 5000 }, phien.ThoiGianVao, thoiGianRa, "VangLai");
+        var tongTien = phiGui + (phiDenBu > 0 ? phiDenBu : 50000m);
+
+        phien.ThoiGianRa = thoiGianRa;
+        phien.NhanVienRaId = nhanVienId;
+        phien.SoTien = tongTien;
+        phien.TrangThai = "DaRa";
+        phien.GhiChu = $"[MẤT THẺ {phien.TheNfcId}] Phí gửi: {phiGui:N0}đ + Đền bù thẻ: {phiDenBu:N0}đ. {ghiChu}".Trim();
+
+        // Tạm khóa thẻ nếu có vé tháng
+        var veThang = await context.VeThang.FirstOrDefaultAsync(v => v.TheNfcId == phien.TheNfcId);
+        if (veThang != null)
+        {
+            veThang.TrangThai = false;
+            veThang.GhiChu = $"[TẠM KHÓA DO BÁO MẤT THẺ NGÀY {DateTime.Now:dd/MM/yyyy}] {veThang.GhiChu}".Trim();
+        }
+
+        await context.SaveChangesAsync();
+
+        return new KetQuaXeRaDto
+        {
+            ThanhCong = true,
+            ThongBao = $"Đã xử lý mất thẻ cho xe [{phien.BienSo}]. Tổng thu: {tongTien:N0} VNĐ",
+            SoTien = tongTien,
+            ThoiGianRa = thoiGianRa
+        };
+    }
+
+    /// <summary>
+    /// Lấy danh sách các xe đang gửi trong bãi để tìm kiếm xử lý mất thẻ hoặc kiểm tra quá hạn
+    /// </summary>
+    public async Task<List<PhienGuiXe>> LayDanhSachXeDangGuiAsync(string? tuKhoa = null)
+    {
+        using var context = TaoDbContext();
+        var query = context.PhienGuiXe
+            .Include(p => p.LoaiXe)
+            .Where(p => p.TrangThai == "DangGui")
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            var tk = tuKhoa.Trim().ToUpper().Replace(".", "").Replace("-", "").Replace(" ", "");
+            query = query.Where(p => p.BienSo.Replace(".", "").Replace("-", "").Replace(" ", "").Contains(tk) || p.TheNfcId.Contains(tuKhoa.Trim()));
+        }
+
+        return await query.OrderByDescending(p => p.ThoiGianVao).Take(50).ToListAsync();
     }
 
     /// <summary>

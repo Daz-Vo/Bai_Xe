@@ -322,6 +322,104 @@
         .badge-blue { background: #dbeafe; color: #1e40af; }
         .badge-gray { background: #e2e8f0; color: #475569; }
 
+        /* TABLE SCROLL CONTAINER & STICKY HEADER */
+        .table-scroll-area {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: calc(100vh - 360px);
+            min-height: 240px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            position: relative;
+            overscroll-behavior: contain;
+        }
+
+        .table-scroll-area.table-scroll-bao-cao {
+            max-height: calc(100vh - 430px);
+        }
+
+        .table-scroll-area.table-scroll-lich-su {
+            max-height: calc(100vh - 290px);
+        }
+
+        .table-scroll-area.table-scroll-ve-thang {
+            max-height: calc(100vh - 365px);
+        }
+
+        .table-scroll-area.table-scroll-the-nfc {
+            max-height: calc(100vh - 295px);
+        }
+
+        .table-scroll-area.table-scroll-su-co {
+            max-height: calc(100vh - 410px);
+        }
+
+        .table-scroll-area.table-scroll-bang-gia {
+            max-height: calc(100vh - 270px);
+        }
+
+        .table-scroll-area::-webkit-scrollbar {
+            width: 7px;
+            height: 7px;
+        }
+
+        .table-scroll-area::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 4px;
+        }
+
+        .table-scroll-area::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        .table-scroll-area::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        .table-scroll-area table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .table-scroll-area table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: #f8fafc;
+            color: #334155;
+            font-weight: 700;
+            border-bottom: 2px solid var(--border);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            white-space: nowrap;
+            padding: 12px 16px;
+        }
+
+        .table-scroll-area table tbody td {
+            padding: 14px 16px;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        .table-scroll-area table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        @media print {
+            .table-scroll-area {
+                max-height: none !important;
+                overflow: visible !important;
+                border: none !important;
+            }
+            .table-scroll-area table thead th {
+                position: static !important;
+                box-shadow: none !important;
+            }
+        }
+
         /* BUTTONS & FORMS */
         .btn-primary {
             background: var(--primary);
@@ -335,10 +433,76 @@
             display: inline-flex;
             align-items: center;
             gap: 8px;
+            white-space: nowrap;
         }
 
         .btn-primary:hover {
             background: var(--primary-dark);
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 6px rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-outline {
+            background: #fff;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .btn-outline:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
         }
 
         .input-group {
@@ -819,6 +983,54 @@
             background: #fecaca;
             color: #991b1b;
         }
+
+        /* --- STYLES IN BÁO CÁO & XUẤT PDF --- */
+        @media print {
+            body * {
+                visibility: hidden !important;
+            }
+            #inBaoCaoNoiDung, #inBaoCaoNoiDung * {
+                visibility: visible !important;
+            }
+            #inBaoCaoNoiDung {
+                position: absolute !important;
+                left: 0 !important;
+                top: 0 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 10px !important;
+                background: white !important;
+                color: black !important;
+            }
+            .modal-overlay, .modal {
+                background: transparent !important;
+                box-shadow: none !important;
+                border: none !important;
+                position: static !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                height: auto !important;
+            }
+            .modal-header, .no-print {
+                display: none !important;
+            }
+        }
+        .report-print-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+        .report-print-table th, .report-print-table td {
+            border: 1px solid #94a3b8;
+            padding: 8px 10px;
+            text-align: left;
+        }
+        .report-print-table th {
+            background-color: #f1f5f9;
+            font-weight: bold;
+            color: #0f172a;
+        }
     </style>
 </head>
 <body>
@@ -966,6 +1178,8 @@
                 <li><a href="#" onclick="chuyenTab('the-nfc', this)"><i class="fa-solid fa-id-card"></i> Quản Lý Thẻ NFC</a></li>
                 <li><a href="#" onclick="chuyenTab('ve-thang', this)"><i class="fa-solid fa-id-card-clip"></i> Quản Lý Vé Tháng</a></li>
                 <li><a href="#" onclick="chuyenTab('bang-gia', this)"><i class="fa-solid fa-tags"></i> Cấu Hình Bảng Giá</a></li>
+                <li><a href="#" onclick="chuyenTab('bao-cao', this)"><i class="fa-solid fa-file-invoice-dollar"></i> Báo Cáo & Xuất File</a></li>
+                <li><a href="#" onclick="chuyenTab('su-co', this)"><i class="fa-solid fa-triangle-exclamation"></i> Xe Quá Hạn & Sự Cố</a></li>
             </ul>
             <div class="sidebar-footer">
                 <p>Hệ thống Quản lý Bãi xe 2026</p>
@@ -1095,9 +1309,11 @@
                             <option value="DaRa">Đã ra</option>
                         </select>
                         <button class="btn-primary" onclick="taiLichSu()"><i class="fa-solid fa-magnifying-glass"></i> Lọc</button>
+                        <button class="btn-success" onclick="xuatExcelLichSu()"><i class="fa-solid fa-file-excel"></i> Xuất Excel</button>
+                        <button class="btn-danger" onclick="inBaoCaoLichSu()"><i class="fa-solid fa-file-pdf"></i> In / PDF</button>
                     </div>
 
-                    <div style="overflow-x: auto;">
+                    <div class="table-scroll-area table-scroll-lich-su">
                         <table>
                             <thead>
                                 <tr>
@@ -1131,7 +1347,7 @@
                         <button class="btn-primary" onclick="taiTheNfc()"><i class="fa-solid fa-magnifying-glass"></i> Lọc</button>
                     </div>
 
-                    <div style="overflow-x: auto;">
+                    <div class="table-scroll-area table-scroll-the-nfc">
                         <table>
                             <thead>
                                 <tr>
@@ -1196,13 +1412,19 @@
                                 <option value="3">Xe đạp / Xe điện</option>
                             </select>
                         </div>
-                        <button class="btn-refresh" onclick="taiDanhSachVeThang()">
+                        <button class="btn-primary" onclick="taiDanhSachVeThang()">
                             <i class="fa-solid fa-filter"></i> Lọc
+                        </button>
+                        <button class="btn-success" onclick="xuatExcelVeThang()">
+                            <i class="fa-solid fa-file-excel"></i> Xuất Excel
+                        </button>
+                        <button class="btn-danger" onclick="inBaoCaoVeThang()">
+                            <i class="fa-solid fa-file-pdf"></i> In / PDF
                         </button>
                     </div>
 
                     <!-- Bảng danh sách vé tháng -->
-                    <div style="overflow-x: auto;">
+                    <div class="table-scroll-area table-scroll-ve-thang">
                         <table>
                             <thead>
                                 <tr>
@@ -1231,7 +1453,7 @@
                     <div class="card-header">
                         <div class="card-title"><i class="fa-solid fa-coins"></i> Cấu hình Bảng giá Gửi xe</div>
                     </div>
-                    <div style="overflow-x: auto;">
+                    <div class="table-scroll-area table-scroll-bang-gia">
                         <table>
                             <thead>
                                 <tr>
@@ -1253,6 +1475,226 @@
                 </div>
             </div>
 
+            <!-- TAB 5: BÁO CÁO & XUẤT FILE -->
+            <div id="tab-bao-cao" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-file-invoice-dollar"></i> Trung Tâm Báo Cáo & Xuất Dữ Liệu Thống Kê</div>
+                    </div>
+
+                    <!-- Bộ điều khiển cấu hình báo cáo -->
+                    <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 18px; margin-bottom: 20px;">
+                        <div style="display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end;">
+                            <div style="flex: 2; min-width: 240px;">
+                                <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px;">Loại Báo Cáo Cần Xuất:</label>
+                                <select id="selLoaiBaoCao" class="input-text" style="width: 100%;" onchange="doiLoaiBaoCao()">
+                                    <option value="doanh-thu-thang">📊 Báo Cáo Doanh Thu (Theo 12 Tháng trong Năm)</option>
+                                    <option value="doanh-thu-tuan">📈 Báo Cáo Doanh Thu 7 Ngày Gần Nhất</option>
+                                    <option value="doanh-thu-ngay">⏱️ Báo Cáo Doanh Thu Theo Giờ (Hôm nay)</option>
+                                    <option value="lich-su-xe">🚗 Báo Cáo Lịch Sử Xe Vào / Ra Bãi</option>
+                                    <option value="ve-thang">🎟️ Báo Cáo Danh Sách Vé Tháng Cư Dân</option>
+                                </select>
+                            </div>
+
+                            <div id="boxChonNamBaoCao" style="flex: 1; min-width: 140px;">
+                                <label style="display: block; font-size: 13px; font-weight: 600; color: #475569; margin-bottom: 6px;">Năm Báo Cáo:</label>
+                                <select id="selNamBaoCao" class="input-text" style="width: 100%;" onchange="taiBaoCaoXemTruoc()">
+                                    <option value="2026">Năm 2026</option>
+                                    <option value="2025">Năm 2025</option>
+                                    <option value="2027">Năm 2027</option>
+                                </select>
+                            </div>
+
+                            <div style="display: flex; gap: 10px; margin-left: auto; flex-wrap: wrap;">
+                                <button class="btn-primary" style="background: #0284c7;" onclick="taiBaoCaoXemTruoc()">
+                                    <i class="fa-solid fa-eye"></i> Xem Trước Dữ Liệu
+                                </button>
+                                <button class="btn-success" onclick="xuatExcelHienTai()">
+                                    <i class="fa-solid fa-file-excel"></i> Xuất Tệp Excel (.xlsx)
+                                </button>
+                                <button class="btn-danger" onclick="inBaoCaoHienTai()">
+                                    <i class="fa-solid fa-print"></i> In / Xuất PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Thống kê tóm tắt báo cáo -->
+                    <div style="display: flex; gap: 16px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <div class="card" style="flex: 1; min-width: 200px; padding: 14px 18px; margin-bottom: 0; background: #f0fdf4; border-color: #bbf7d0;">
+                            <div style="font-size: 12px; font-weight: 600; color: #166534;">TỔNG SỐ BẢN GHI / MỐC</div>
+                            <div id="lblBaoCaoTongBanGhi" style="font-size: 24px; font-weight: 800; color: #15803d; margin-top: 4px;">0</div>
+                        </div>
+                        <div class="card" style="flex: 1; min-width: 200px; padding: 14px 18px; margin-bottom: 0; background: #eff6ff; border-color: #bfdbfe;">
+                            <div style="font-size: 12px; font-weight: 600; color: #1e40af;">TỔNG DOANH THU ƯỚC TÍNH</div>
+                            <div id="lblBaoCaoTongTien" style="font-size: 24px; font-weight: 800; color: #1d4ed8; margin-top: 4px;">0 đ</div>
+                        </div>
+                    </div>
+
+                    <!-- Bảng xem trước -->
+                    <div class="table-scroll-area table-scroll-bao-cao">
+                        <table id="tblBaoCaoXemTruoc">
+                            <thead id="tblBaoCaoThead">
+                                <tr>
+                                    <th>STT</th>
+                                    <th>Thời Gian / Mốc</th>
+                                    <th>Số Lượt Xe</th>
+                                    <th>Doanh Thu</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblBaoCaoTbody">
+                                <tr><td colspan="4" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu báo cáo...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 6: XE QUÁ HẠN & SỰ CỐ -->
+            <div id="tab-su-co" class="tab-panel">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title"><i class="fa-solid fa-triangle-exclamation" style="color: #f59e0b;"></i> Giám Sát Xe Gửi Quá Hạn & Xử Lý Sự Cố Mất Thẻ</div>
+                        <button class="btn-primary" style="background: #d97706;" onclick="moModalXuLyMatThe()">
+                            <i class="fa-solid fa-key"></i> Xử Lý Khách Báo Mất Thẻ
+                        </button>
+                    </div>
+
+                    <!-- 3 thẻ thống kê cảnh báo -->
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 20px;">
+                        <div class="card" style="padding: 16px; margin-bottom: 0; background: #fefce8; border-color: #fef08a;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 12px; font-weight: 700; color: #854d0e;">CẢNH BÁO QUÁ 24 GIỜ</div>
+                                    <div id="countQua24h" style="font-size: 28px; font-weight: 800; color: #a16207; margin-top: 4px;">0</div>
+                                </div>
+                                <i class="fa-solid fa-clock-rotate-left" style="font-size: 32px; color: #eab308; opacity: 0.8;"></i>
+                            </div>
+                            <div style="font-size: 12px; color: #713f12; margin-top: 6px;">Phương tiện lưu bãi qua đêm từ 24h - 72h</div>
+                        </div>
+
+                        <div class="card" style="padding: 16px; margin-bottom: 0; background: #fff7ed; border-color: #fed7aa;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 12px; font-weight: 700; color: #9a3412;">CẢNH BÁO QUÁ 3 NGÀY</div>
+                                    <div id="countQua3Ngay" style="font-size: 28px; font-weight: 800; color: #c2410c; margin-top: 4px;">0</div>
+                                </div>
+                                <i class="fa-solid fa-calendar-week" style="font-size: 32px; color: #f97316; opacity: 0.8;"></i>
+                            </div>
+                            <div style="font-size: 12px; color: #7c2d12; margin-top: 6px;">Phương tiện lưu bãi từ 3 ngày đến 7 ngày</div>
+                        </div>
+
+                        <div class="card" style="padding: 16px; margin-bottom: 0; background: #fef2f2; border-color: #fecaca;">
+                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                <div>
+                                    <div style="font-size: 12px; font-weight: 700; color: #991b1b;">NGUY CƠ BỎ BÃI (QUÁ 7 NGÀY)</div>
+                                    <div id="countQua7Ngay" style="font-size: 28px; font-weight: 800; color: #dc2626; margin-top: 4px;">0</div>
+                                </div>
+                                <i class="fa-solid fa-triangle-exclamation" style="font-size: 32px; color: #ef4444; opacity: 0.8;"></i>
+                            </div>
+                            <div style="font-size: 12px; color: #7f1d1d; margin-top: 6px;">Xe nghi vấn bỏ rơi hoặc chưa thanh toán</div>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách xe quá hạn -->
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                        <h3 style="font-size: 15px; font-weight: 700; color: #1e293b;">Danh Sách Xe Đang Lưu Bãi Quá Thời Gian Quy Định</h3>
+                        <button class="btn-refresh" onclick="taiDanhSachXeQuaHan()">
+                            <i class="fa-solid fa-arrows-rotate"></i> Làm Mới
+                        </button>
+                    </div>
+
+                    <div class="table-scroll-area table-scroll-su-co">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Biển Số Xe</th>
+                                    <th>Mã Thẻ NFC</th>
+                                    <th>Loại Phương Tiện</th>
+                                    <th>Thời Gian Vào</th>
+                                    <th>Thời Gian Lưu Bãi</th>
+                                    <th>Mức Cảnh Báo</th>
+                                    <th>Thao Tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tblXeQuaHanBody">
+                                <tr><td colspan="8" style="text-align: center; color: var(--text-muted);">Đang tải dữ liệu...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL XỬ LÝ MẤT THẺ -->
+    <div id="modalXuLyMatThe" class="modal-overlay">
+        <div class="modal" style="max-width: 550px;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-key" style="color: #f59e0b;"></i> Xử Lý Khách Báo Mất Thẻ NFC</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="dongModalXuLyMatThe()"></i>
+            </div>
+            <div style="padding: 16px 20px;">
+                <div class="form-group">
+                    <label>Tìm Biển Số Xe Đang Gửi Trong Bãi (*)</label>
+                    <div style="display: flex; gap: 8px;">
+                        <input type="text" id="inpMatTheBienSo" placeholder="Nhập biển số xe (VD: 59P1-12345)" style="text-transform: uppercase;">
+                        <button class="btn-primary" style="white-space: nowrap;" onclick="timXeMatThe()"><i class="fa-solid fa-search"></i> Tìm Xe</button>
+                    </div>
+                </div>
+
+                <!-- Box thông tin xe tìm thấy -->
+                <div id="boxThongTinXeMatThe" style="display: none; background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 14px; margin-bottom: 16px;">
+                    <div style="font-weight: 700; color: #1e293b; margin-bottom: 8px;" id="lblMatTheThongTinXe">Biển số: ...</div>
+                    <div style="font-size: 13px; color: #64748b; line-height: 1.6;" id="lblMatTheChiTietGui">Thời gian vào: ...</div>
+                    <div style="margin-top: 8px; font-weight: 700; color: #d97706;" id="lblMatTheTienGuiTamTinh">Tiền gửi tạm tính: 0 đ</div>
+                </div>
+
+                <div class="form-group">
+                    <label>Tiền Phạt Đền Bù Thẻ NFC Bị Mất (VNĐ) (*)</label>
+                    <input type="number" id="inpMatThePhiDenBu" value="50000" step="10000" oninput="tinhTongTienMatThe()">
+                </div>
+
+                <div class="form-group">
+                    <label>Ghi Chú Xác Minh (Số CCCD, Cà vẹt xe, SĐT người nhận)</label>
+                    <textarea id="inpMatTheGhiChu" rows="2" placeholder="Ví dụ: Đã đối chiếu CCCD 079... và đăng ký xe chính chủ."></textarea>
+                </div>
+
+                <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 12px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <span style="font-weight: 700; color: #1e40af;">TỔNG TIỀN PHẢI THU:</span>
+                    <span id="lblMatTheTongThu" style="font-size: 20px; font-weight: 800; color: #1d4ed8;">50.000 đ</span>
+                </div>
+
+                <input type="hidden" id="inpMatThePhienId" value="">
+
+                <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
+                    <button class="btn-refresh" onclick="dongModalXuLyMatThe()">Hủy Bỏ</button>
+                    <button id="btnXacNhanMatThe" class="btn-primary" style="background: #d97706;" disabled onclick="xacNhanThuTienMatThe()">
+                        <i class="fa-solid fa-check"></i> Xác Nhận Thu Tiền & Cho Xe Ra
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL IN BÁO CÁO / PDF PREVIEW -->
+    <div id="modalInBaoCao" class="modal-overlay">
+        <div class="modal" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-print"></i> Xem Trước Báo Cáo In / Xuất PDF</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="dongModalInBaoCao()"></i>
+            </div>
+            <div style="padding: 24px;" id="inBaoCaoNoiDung">
+                <!-- Nội dung in sẽ được render động ở đây -->
+            </div>
+            <div style="display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; border-top: 1px solid var(--border); background: #f8fafc;">
+                <button class="btn-refresh" onclick="dongModalInBaoCao()">Đóng</button>
+                <button class="btn-primary" style="background: #ef4444;" onclick="thucHienInBaoCao()">
+                    <i class="fa-solid fa-print"></i> In Báo Cáo / Lưu PDF
+                </button>
+            </div>
         </div>
     </div>
 
@@ -1475,6 +1917,8 @@
             }
             return headers;
         }
+
+        const layHeaderAuth = getAuthHeaders;
 
         function hienThiAuthAlert(thongBao, loai = 'error') {
             const alertEl = document.getElementById('authAlert');
@@ -1702,7 +2146,9 @@
                 'lich-su': 'Lịch Sử Xe Vào / Ra Bãi',
                 'the-nfc': 'Quản Lý Danh Mục Thẻ NFC',
                 've-thang': 'Quản Lý Vé Tháng (Cư Dân / Khách Định Kỳ)',
-                'bang-gia': 'Cấu Hình Bảng Giá Dịch Vụ'
+                'bang-gia': 'Cấu Hình Bảng Giá Dịch Vụ',
+                'bao-cao': 'Trung Tâm Báo Cáo & Xuất Dữ Liệu Thống Kê',
+                'su-co': 'Giám Sát Xe Gửi Quá Hạn & Xử Lý Sự Cố'
             };
             document.getElementById('pageTitle').innerText = titles[tabId] || 'Quản Lý Bãi Xe';
             taiDuLieuTabHienTai();
@@ -1714,6 +2160,8 @@
             else if (tabHienTai === 'the-nfc') taiTheNfc();
             else if (tabHienTai === 've-thang') taiDanhSachVeThang();
             else if (tabHienTai === 'bang-gia') taiBangGia();
+            else if (tabHienTai === 'bao-cao') taiBaoCaoXemTruoc();
+            else if (tabHienTai === 'su-co') taiDanhSachXeQuaHan();
         }
 
         // --- DASHBOARD & DOANH THU ---
@@ -2505,6 +2953,465 @@
         document.addEventListener('DOMContentLoaded', () => {
             kiemTraDangNhap();
         });
+
+        // ==========================================
+        // MODULE BÁO CÁO, XUẤT EXCEL & IN ẤN PDF
+        // ==========================================
+        function xuatExcelLichSu() {
+            const tuKhoa = encodeURIComponent(document.getElementById('txtTimKiemLichSu').value.trim());
+            const trangThai = encodeURIComponent(document.getElementById('selTrangThaiLichSu').value);
+            window.location.href = `/api/bao-cao/xuat-excel/lich-su?tuKhoa=${tuKhoa}&trangThai=${trangThai}`;
+        }
+
+        function xuatExcelVeThang() {
+            const tuKhoa = encodeURIComponent(document.getElementById('inpTuKhoaVeThang').value.trim());
+            const trangThai = encodeURIComponent(document.getElementById('selLocTrangThaiVeThang').value);
+            window.location.href = `/api/bao-cao/xuat-excel/ve-thang?tuKhoa=${tuKhoa}&trangThai=${trangThai}`;
+        }
+
+        function doiLoaiBaoCao() {
+            const loai = document.getElementById('selLoaiBaoCao').value;
+            const boxNam = document.getElementById('boxChonNamBaoCao');
+            if (loai === 'doanh-thu-thang') {
+                boxNam.style.display = 'block';
+            } else {
+                boxNam.style.display = 'none';
+            }
+            taiBaoCaoXemTruoc();
+        }
+
+        let duLieuBaoCaoHienTai = null;
+
+        async function taiBaoCaoXemTruoc() {
+            const loai = document.getElementById('selLoaiBaoCao').value;
+            const thead = document.getElementById('tblBaoCaoThead');
+            const tbody = document.getElementById('tblBaoCaoTbody');
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center; padding: 20px;">Đang tải dữ liệu...</td></tr>';
+
+            try {
+                if (loai === 'doanh-thu-thang') {
+                    const nam = document.getElementById('selNamBaoCao').value;
+                    const res = await fetch(`/api/bao-cao/doanh-thu-thang?nam=${nam}`, { headers: getAuthHeaders() });
+                    const json = await res.json();
+                    duLieuBaoCaoHienTai = { loai, tieuDe: `Báo Cáo Doanh Thu Năm ${nam}`, data: json.duLieu, tongDoanhThu: json.tongDoanhThu, tongLuotXe: json.tongLuotXe };
+
+                    thead.innerHTML = `<tr><th>STT</th><th>Tháng</th><th>Số Lượt Xe Ra</th><th>Doanh Thu (VNĐ)</th></tr>`;
+                    let rows = '';
+                    json.duLieu.forEach((item, idx) => {
+                        rows += `<tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${item.tenDayDu}</strong></td>
+                            <td>${item.soLuotXe.toLocaleString()} lượt</td>
+                            <td style="font-weight:700; color:#1d4ed8;">${item.doanhThu.toLocaleString('vi-VN')} đ</td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = rows;
+                    document.getElementById('lblBaoCaoTongBanGhi').innerText = `${json.duLieu.length} tháng (${json.tongLuotXe.toLocaleString()} lượt xe)`;
+                    document.getElementById('lblBaoCaoTongTien').innerText = `${json.tongDoanhThu.toLocaleString('vi-VN')} đ`;
+                }
+                else if (loai === 'doanh-thu-tuan') {
+                    const res = await fetch(`/api/bao-cao/doanh-thu-7-ngay`, { headers: getAuthHeaders() });
+                    const list = await res.json();
+                    const tongTien = list.reduce((s, x) => s + x.doanhThu, 0);
+                    const tongLuot = list.reduce((s, x) => s + x.soLuotXe, 0);
+                    duLieuBaoCaoHienTai = { loai, tieuDe: 'Báo Cáo Doanh Thu 7 Ngày Gần Nhất', data: list, tongDoanhThu: tongTien, tongLuotXe: tongLuot };
+
+                    thead.innerHTML = `<tr><th>STT</th><th>Thứ / Ngày</th><th>Số Lượt Xe Ra</th><th>Doanh Thu (VNĐ)</th></tr>`;
+                    let rows = '';
+                    list.forEach((item, idx) => {
+                        rows += `<tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${item.nhan}</strong> (${item.ngayDayDu})</td>
+                            <td>${item.soLuotXe.toLocaleString()} lượt</td>
+                            <td style="font-weight:700; color:#1d4ed8;">${item.doanhThu.toLocaleString('vi-VN')} đ</td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = rows;
+                    document.getElementById('lblBaoCaoTongBanGhi').innerText = `${list.length} ngày (${tongLuot.toLocaleString()} lượt xe)`;
+                    document.getElementById('lblBaoCaoTongTien').innerText = `${tongTien.toLocaleString('vi-VN')} đ`;
+                }
+                else if (loai === 'doanh-thu-ngay') {
+                    const res = await fetch(`/api/bao-cao/doanh-thu-ngay`, { headers: getAuthHeaders() });
+                    const json = await res.json();
+                    duLieuBaoCaoHienTai = { loai, tieuDe: `Báo Cáo Doanh Thu Theo Giờ (${json.ngayHienThi})`, data: json.duLieu, tongDoanhThu: json.tongDoanhThu, tongLuotXe: json.tongLuotXe };
+
+                    thead.innerHTML = `<tr><th>STT</th><th>Khung Giờ</th><th>Số Lượt Xe Ra</th><th>Doanh Thu (VNĐ)</th></tr>`;
+                    let rows = '';
+                    json.duLieu.forEach((item, idx) => {
+                        rows += `<tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${item.nhan} - ${item.gio}:59</strong></td>
+                            <td>${item.soLuotXe.toLocaleString()} lượt</td>
+                            <td style="font-weight:700; color:#1d4ed8;">${item.doanhThu.toLocaleString('vi-VN')} đ</td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = rows;
+                    document.getElementById('lblBaoCaoTongBanGhi').innerText = `24 khung giờ (${json.tongLuotXe.toLocaleString()} lượt xe)`;
+                    document.getElementById('lblBaoCaoTongTien').innerText = `${json.tongDoanhThu.toLocaleString('vi-VN')} đ`;
+                }
+                else if (loai === 'lich-su-xe') {
+                    const res = await fetch(`/api/bao-cao/lich-su?trang=1&soLuong=50`, { headers: getAuthHeaders() });
+                    const json = await res.json();
+                    const tongTien = json.duLieu.reduce((s, x) => s + (x.soTien || 0), 0);
+                    duLieuBaoCaoHienTai = { loai, tieuDe: 'Báo Cáo Lịch Sử Lượt Xe Vào / Ra Bãi', data: json.duLieu, tongDoanhThu: tongTien, tongLuotXe: json.tongSo };
+
+                    thead.innerHTML = `<tr><th>STT</th><th>Biển Số</th><th>Loại Xe</th><th>Mã Thẻ NFC</th><th>Giờ Vào</th><th>Giờ Ra</th><th>Tiền Thu</th></tr>`;
+                    let rows = '';
+                    json.duLieu.forEach((item, idx) => {
+                        rows += `<tr>
+                            <td>${idx + 1}</td>
+                            <td><strong>${item.bienSo}</strong></td>
+                            <td>${item.tenLoaiXe}</td>
+                            <td><code>${item.maTheNfc}</code></td>
+                            <td>${item.thoiGianVao ? new Date(item.thoiGianVao).toLocaleString('vi-VN') : '---'}</td>
+                            <td>${item.thoiGianRa ? new Date(item.thoiGianRa).toLocaleString('vi-VN') : 'Đang gửi'}</td>
+                            <td style="font-weight:700; color:#059669;">${(item.soTien || 0).toLocaleString('vi-VN')} đ</td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = rows;
+                    document.getElementById('lblBaoCaoTongBanGhi').innerText = `Hiển thị ${json.duLieu.length} / ${json.tongSo} bản ghi`;
+                    document.getElementById('lblBaoCaoTongTien').innerText = `${tongTien.toLocaleString('vi-VN')} đ`;
+                }
+                else if (loai === 've-thang') {
+                    const res = await fetch(`/api/ve-thang`, { headers: getAuthHeaders() });
+                    const list = await res.json();
+                    const tongTien = list.reduce((s, x) => s + (x.giaVe || 0), 0);
+                    duLieuBaoCaoHienTai = { loai, tieuDe: 'Báo Cáo Danh Sách Vé Tháng Cư Dân', data: list, tongDoanhThu: tongTien, tongLuotXe: list.length };
+
+                    thead.innerHTML = `<tr><th>STT</th><th>Mã Thẻ</th><th>Biển Số</th><th>Chủ Xe & SĐT</th><th>Loại Xe Áp Dụng</th><th>Thời Hạn</th><th>Trạng Thái</th></tr>`;
+                    let rows = '';
+                    list.forEach((item, idx) => {
+                        const tt = !item.trangThai ? '<span class="badge badge-yellow">Tạm khóa</span>' : (item.conHan ? '<span class="badge badge-green">Còn hạn</span>' : '<span class="badge badge-red">Hết hạn</span>');
+                        rows += `<tr>
+                            <td>${idx + 1}</td>
+                            <td><code>${item.theNfcId}</code></td>
+                            <td><strong>${item.bienSoXe}</strong></td>
+                            <td>${item.hoTenChuXe} ${item.soDienThoai ? `(${item.soDienThoai})` : ''}</td>
+                            <td>${item.tenCacLoaiXe || item.tenLoaiXe}</td>
+                            <td>${new Date(item.ngayHetHan).toLocaleDateString('vi-VN')}</td>
+                            <td>${tt}</td>
+                        </tr>`;
+                    });
+                    tbody.innerHTML = rows;
+                    document.getElementById('lblBaoCaoTongBanGhi').innerText = `${list.length} vé tháng`;
+                    document.getElementById('lblBaoCaoTongTien').innerText = `${tongTien.toLocaleString('vi-VN')} đ`;
+                }
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:red; padding: 20px;">Lỗi tải dữ liệu: ${err.message}</td></tr>`;
+            }
+        }
+
+        function xuatExcelHienTai() {
+            const loai = document.getElementById('selLoaiBaoCao').value;
+            if (loai === 'doanh-thu-thang') {
+                const nam = document.getElementById('selNamBaoCao').value;
+                window.location.href = `/api/bao-cao/xuat-excel/doanh-thu?kieu=thang&nam=${nam}`;
+            } else if (loai === 'doanh-thu-tuan') {
+                window.location.href = `/api/bao-cao/xuat-excel/doanh-thu?kieu=tuan`;
+            } else if (loai === 'doanh-thu-ngay') {
+                window.location.href = `/api/bao-cao/xuat-excel/doanh-thu?kieu=ngay`;
+            } else if (loai === 'lich-su-xe') {
+                window.location.href = `/api/bao-cao/xuat-excel/lich-su`;
+            } else if (loai === 've-thang') {
+                window.location.href = `/api/bao-cao/xuat-excel/ve-thang`;
+            }
+        }
+
+        function inBaoCaoHienTai() {
+            if (!duLieuBaoCaoHienTai) {
+                alert('Vui lòng đợi dữ liệu tải xong trước khi in!');
+                return;
+            }
+
+            const modal = document.getElementById('modalInBaoCao');
+            const container = document.getElementById('inBaoCaoNoiDung');
+            const ngayIn = new Date().toLocaleString('vi-VN');
+
+            let bangHtml = '';
+            if (duLieuBaoCaoHienTai.loai.startsWith('doanh-thu')) {
+                bangHtml = `<table class="report-print-table">
+                    <thead>
+                        <tr><th>STT</th><th>Thời Gian / Mốc</th><th>Số Lượt Xe Ra</th><th>Doanh Thu</th></tr>
+                    </thead>
+                    <tbody>
+                        ${duLieuBaoCaoHienTai.data.map((x, i) => `<tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${x.tenDayDu || x.nhan}</strong></td>
+                            <td>${x.soLuotXe.toLocaleString()} lượt</td>
+                            <td style="text-align:right;"><strong>${x.doanhThu.toLocaleString('vi-VN')} đ</strong></td>
+                        </tr>`).join('')}
+                        <tr style="background:#f8fafc; font-weight:bold;">
+                            <td colspan="2" style="text-align:right;">TỔNG CỘNG:</td>
+                            <td>${duLieuBaoCaoHienTai.tongLuotXe.toLocaleString()} lượt</td>
+                            <td style="text-align:right; color:#1d4ed8;">${duLieuBaoCaoHienTai.tongDoanhThu.toLocaleString('vi-VN')} đ</td>
+                        </tr>
+                    </tbody>
+                </table>`;
+            } else if (duLieuBaoCaoHienTai.loai === 'lich-su-xe') {
+                bangHtml = `<table class="report-print-table">
+                    <thead>
+                        <tr><th>STT</th><th>Biển Số</th><th>Loại Xe</th><th>Mã Thẻ</th><th>Thời Gian Vào</th><th>Thời Gian Ra</th><th>Tiền Thu</th></tr>
+                    </thead>
+                    <tbody>
+                        ${duLieuBaoCaoHienTai.data.map((x, i) => `<tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${x.bienSo}</strong></td>
+                            <td>${x.tenLoaiXe}</td>
+                            <td>${x.maTheNfc}</td>
+                            <td>${x.thoiGianVao ? new Date(x.thoiGianVao).toLocaleString('vi-VN') : ''}</td>
+                            <td>${x.thoiGianRa ? new Date(x.thoiGianRa).toLocaleString('vi-VN') : 'Đang gửi'}</td>
+                            <td style="text-align:right;">${(x.soTien || 0).toLocaleString('vi-VN')} đ</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+            } else {
+                bangHtml = `<table class="report-print-table">
+                    <thead>
+                        <tr><th>STT</th><th>Mã Thẻ</th><th>Biển Số</th><th>Họ Tên Chủ Xe</th><th>SĐT</th><th>Loại Xe</th><th>Hạn Dùng</th></tr>
+                    </thead>
+                    <tbody>
+                        ${duLieuBaoCaoHienTai.data.map((x, i) => `<tr>
+                            <td>${i + 1}</td>
+                            <td>${x.theNfcId}</td>
+                            <td><strong>${x.bienSoXe}</strong></td>
+                            <td>${x.hoTenChuXe}</td>
+                            <td>${x.soDienThoai || ''}</td>
+                            <td>${x.tenCacLoaiXe || x.tenLoaiXe}</td>
+                            <td>${new Date(x.ngayHetHan).toLocaleDateString('vi-VN')}</td>
+                        </tr>`).join('')}
+                    </tbody>
+                </table>`;
+            }
+
+            container.innerHTML = `
+                <div style="font-family: 'Times New Roman', serif; color: #000; padding: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 20px;">
+                        <div style="text-align: center;">
+                            <div style="font-size: 13px; font-weight: bold;">TRƯỜNG ĐH CÔNG NGHỆ TP.HCM - HUTECH</div>
+                            <div style="font-size: 12px;">KHOA CÔNG NGHỆ THÔNG TIN</div>
+                            <div style="font-size: 11px; margin-top: 4px;">ĐỒ ÁN CHUYÊN NGÀNH - HỆ THỐNG BÃI XE</div>
+                        </div>
+                        <div style="text-align: center;">
+                            <div style="font-size: 13px; font-weight: bold;">CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM</div>
+                            <div style="font-size: 12px; font-style: italic;">Độc lập - Tự do - Hạnh phúc</div>
+                            <div style="font-size: 11px; margin-top: 4px;">Ngày in: ${ngayIn}</div>
+                        </div>
+                    </div>
+
+                    <div style="text-align: center; margin: 25px 0;">
+                        <h2 style="font-size: 18px; font-weight: bold; text-transform: uppercase; margin: 0;">${duLieuBaoCaoHienTai.tieuDe}</h2>
+                        <div style="font-size: 12px; font-style: italic; margin-top: 5px;">Hệ thống Quản lý Bãi xe Thông minh Smart Parking</div>
+                    </div>
+
+                    ${bangHtml}
+
+                    <div style="display: flex; justify-content: space-between; margin-top: 50px; text-align: center;">
+                        <div style="width: 200px;">
+                            <div style="font-weight: bold; font-size: 13px;">NGƯỜI LẬP BIỂU</div>
+                            <div style="font-size: 11px; font-style: italic;">(Ký và ghi rõ họ tên)</div>
+                            <div style="margin-top: 60px; font-weight: bold;">Quản Trị Viên</div>
+                        </div>
+                        <div style="width: 200px;">
+                            <div style="font-weight: bold; font-size: 13px;">TRƯỞNG CA TRỰC</div>
+                            <div style="font-size: 11px; font-style: italic;">(Ký và ghi rõ họ tên)</div>
+                            <div style="margin-top: 60px; font-weight: bold;">Bảo Vệ Trưởng</div>
+                        </div>
+                        <div style="width: 200px;">
+                            <div style="font-weight: bold; font-size: 13px;">BAN QUẢN LÝ BÃI XE</div>
+                            <div style="font-size: 11px; font-style: italic;">(Ký duyệt đóng dấu)</div>
+                            <div style="margin-top: 60px; font-weight: bold;">Giám Đốc Bãi Xe</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            modal.classList.add('active');
+        }
+
+        function inBaoCaoLichSu() {
+            document.getElementById('selLoaiBaoCao').value = 'lich-su-xe';
+            doiLoaiBaoCao();
+            setTimeout(() => inBaoCaoHienTai(), 500);
+        }
+
+        function inBaoCaoVeThang() {
+            document.getElementById('selLoaiBaoCao').value = 've-thang';
+            doiLoaiBaoCao();
+            setTimeout(() => inBaoCaoHienTai(), 500);
+        }
+
+        function dongModalInBaoCao() {
+            document.getElementById('modalInBaoCao').classList.remove('active');
+        }
+
+        function thucHienInBaoCao() {
+            window.print();
+        }
+
+        // ==========================================
+        // MODULE GIÁM SÁT XE QUÁ HẠN & XỬ LÝ MẤT THẺ
+        // ==========================================
+        async function taiDanhSachXeQuaHan() {
+            const tbody = document.getElementById('tblXeQuaHanBody');
+            tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding: 20px;">Đang tải danh sách xe quá hạn...</td></tr>';
+
+            try {
+                const res = await fetch('/api/bao-cao/xe-gui-qua-han', { headers: getAuthHeaders() });
+                const json = await res.json();
+
+                document.getElementById('countQua24h').innerText = json.qua24h || 0;
+                document.getElementById('countQua3Ngay').innerText = json.qua3Ngay || 0;
+                document.getElementById('countQua7Ngay').innerText = json.qua7Ngay || 0;
+
+                if (!json.danhSach || json.danhSach.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; color: #16a34a; font-weight:600; padding: 24px;">🎉 Tuyệt vời! Hiện tại không có phương tiện nào gửi quá hạn 24 giờ trong bãi.</td></tr>';
+                    return;
+                }
+
+                let rows = '';
+                json.danhSach.forEach((item, idx) => {
+                    let badgeClass = 'badge-yellow';
+                    let badgeText = '🟡 Quá 24 giờ';
+                    if (item.mucDoCanhBao === 'Qua7Ngay') {
+                        badgeClass = 'badge-red';
+                        badgeText = '🔴 Quá 7 ngày (Nguy cơ)';
+                    } else if (item.mucDoCanhBao === 'Qua3Ngay') {
+                        badgeClass = 'badge-orange';
+                        badgeText = '🟠 Quá 3 ngày';
+                    }
+
+                    rows += `<tr>
+                        <td>${idx + 1}</td>
+                        <td><strong style="font-size:14px; color:#1e293b;">${item.bienSo}</strong></td>
+                        <td><code>${item.maTheNfc}</code></td>
+                        <td>${item.tenLoaiXe}</td>
+                        <td>${new Date(item.thoiGianVao).toLocaleString('vi-VN')}</td>
+                        <td><strong>${item.soNgayGui > 1 ? `${item.soNgayGui} ngày` : `${item.soGioGui} giờ`}</strong></td>
+                        <td><span class="badge ${badgeClass}">${badgeText}</span></td>
+                        <td>
+                            <button class="btn-refresh" style="font-size:12px; padding: 4px 8px; color: #d97706;" 
+                                onclick="moModalXuLyMatThe('${item.id}', '${item.bienSo}', '${item.thoiGianVao}', '${item.tenLoaiXe}')">
+                                <i class="fa-solid fa-key"></i> Xử lý mất thẻ
+                            </button>
+                        </td>
+                    </tr>`;
+                });
+                tbody.innerHTML = rows;
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; color:red; padding: 20px;">Lỗi: ${err.message}</td></tr>`;
+            }
+        }
+
+        let phienMatTheChon = null;
+
+        function moModalXuLyMatThe(id, bienSo, thoiGianVao, tenLoaiXe) {
+            document.getElementById('inpMatTheBienSo').value = bienSo || '';
+            document.getElementById('inpMatThePhiDenBu').value = 50000;
+            document.getElementById('inpMatTheGhiChu').value = '';
+            document.getElementById('boxThongTinXeMatThe').style.display = 'none';
+            document.getElementById('btnXacNhanMatThe').disabled = true;
+            document.getElementById('modalXuLyMatThe').classList.add('active');
+
+            if (id && bienSo) {
+                hienThongTinXeMatThe({
+                    id,
+                    bienSo,
+                    thoiGianVao,
+                    tenLoaiXe
+                });
+            }
+        }
+
+        function dongModalXuLyMatThe() {
+            document.getElementById('modalXuLyMatThe').classList.remove('active');
+        }
+
+        async function timXeMatThe() {
+            const bs = document.getElementById('inpMatTheBienSo').value.trim();
+            if (!bs) {
+                alert('Vui lòng nhập biển số xe để tìm kiếm!');
+                return;
+            }
+
+            try {
+                const res = await fetch(`/api/bao-cao/lich-su?tuKhoa=${encodeURIComponent(bs)}&trangThai=DangGui`, { headers: getAuthHeaders() });
+                const json = await res.json();
+
+                if (!json.duLieu || json.duLieu.length === 0) {
+                    alert(`Không tìm thấy xe nào có biển số [${bs}] đang gửi trong bãi!`);
+                    document.getElementById('boxThongTinXeMatThe').style.display = 'none';
+                    document.getElementById('btnXacNhanMatThe').disabled = true;
+                    return;
+                }
+
+                hienThongTinXeMatThe(json.duLieu[0]);
+            } catch (err) {
+                alert('Lỗi tìm kiếm: ' + err.message);
+            }
+        }
+
+        function hienThongTinXeMatThe(xe) {
+            phienMatTheChon = xe;
+            document.getElementById('inpMatThePhienId').value = xe.id;
+            document.getElementById('lblMatTheThongTinXe').innerText = `🚗 Biển số: ${xe.bienSo} (${xe.tenLoaiXe || 'Xe vãng lai'})`;
+            const gioVaoStr = xe.thoiGianVao ? new Date(xe.thoiGianVao).toLocaleString('vi-VN') : 'Không rõ';
+            document.getElementById('lblMatTheChiTietGui').innerText = `Mã thẻ NFC: ${xe.maTheNfc || '---'} • Thời gian vào: ${gioVaoStr}`;
+            
+            // Tính số giờ gửi
+            const gioVao = xe.thoiGianVao ? new Date(xe.thoiGianVao) : new Date();
+            const soGio = Math.max(1, Math.ceil((new Date() - gioVao) / (1000 * 60 * 60)));
+            // Ước tính tiền gửi cơ bản
+            const tienGuiTam = xe.soTien || (soGio * 5000);
+            document.getElementById('lblMatTheTienGuiTamTinh').innerText = `Tiền gửi ước tính (${soGio} giờ): ${tienGuiTam.toLocaleString('vi-VN')} đ`;
+            document.getElementById('boxThongTinXeMatThe').style.display = 'block';
+            document.getElementById('btnXacNhanMatThe').disabled = false;
+            tinhTongTienMatThe(tienGuiTam);
+        }
+
+        function tinhTongTienMatThe(tienGuiCoDinh) {
+            const phiDenBu = parseInt(document.getElementById('inpMatThePhiDenBu').value) || 50000;
+            const tienGui = tienGuiCoDinh !== undefined ? tienGuiCoDinh : 10000;
+            const tong = tienGui + phiDenBu;
+            document.getElementById('lblMatTheTongThu').innerText = `${tong.toLocaleString('vi-VN')} đ`;
+        }
+
+        async function xacNhanThuTienMatThe() {
+            const phienId = document.getElementById('inpMatThePhienId').value;
+            const phiDenBu = parseInt(document.getElementById('inpMatThePhiDenBu').value) || 50000;
+            const ghiChu = document.getElementById('inpMatTheGhiChu').value.trim();
+
+            if (!phienId) {
+                alert('Vui lòng chọn xe trước!');
+                return;
+            }
+
+            if (!confirm('Xác nhận thu tiền đền bù mất thẻ, khóa thẻ cũ và cho xe xuất bãi?')) return;
+
+            try {
+                const res = await fetch('/api/bao-cao/xu-ly-mat-the', {
+                    method: 'POST',
+                    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        phienGuiXeId: phienId,
+                        phiDenBu: phiDenBu,
+                        ghiChu: ghiChu
+                    })
+                });
+
+                const data = await res.json();
+                if (res.ok) {
+                    alert('✅ ' + data.thongBao);
+                    dongModalXuLyMatThe();
+                    taiDanhSachXeQuaHan();
+                    taiLichSu();
+                } else {
+                    alert('❌ Lỗi: ' + (data.thongBao || 'Không thể xử lý'));
+                }
+            } catch (err) {
+                alert('❌ Lỗi kết nối: ' + err.message);
+            }
+        }
+
     </script>
 </body>
 </html>

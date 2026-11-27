@@ -1,4 +1,5 @@
 using System;
+using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Threading.Tasks;
@@ -19,6 +20,12 @@ public partial class FormTramKiemSoat
     private Bitmap? _anhChupTamVao;
     private bool _coPhieuTamVao = false;
 
+    private readonly BindingList<LichSuXeVaoModel> _danhSachLichSuVao = new();
+    private bool _dangTaiThemVao = false;
+    private bool _hetDuLieuVao = false;
+    private bool _daCauHinhCotVao = false;
+    private const int SO_LUONG_TRANG_VAO = 20;
+
     private void KhoiTaoSuKienLanVao()
     {
         txtBienSoVao.Leave += async (s, e) => await KiemTraNhanhTrungLapVaoAsync();
@@ -28,6 +35,32 @@ public partial class FormTramKiemSoat
         {
             _coPhieuTamVao = !string.IsNullOrWhiteSpace(txtBienSoVao.Text);
         };
+
+        dgvLichSuVao.DataSource = _danhSachLichSuVao;
+        CauHinhCotDgvVao();
+
+        dgvLichSuVao.Scroll += (s, e) =>
+        {
+            if (e.ScrollOrientation == ScrollOrientation.VerticalScroll)
+            {
+                KiemTraVaTaiThemVao();
+            }
+        };
+
+        dgvLichSuVao.MouseWheel += (s, e) =>
+        {
+            KiemTraVaTaiThemVao();
+        };
+    }
+
+    private void CauHinhCotDgvVao()
+    {
+        if (_daCauHinhCotVao || dgvLichSuVao.Columns.Count == 0) return;
+        if (dgvLichSuVao.Columns["BienSo"] is { } colBienSo) colBienSo.HeaderText = "Biển số";
+        if (dgvLichSuVao.Columns["LoaiXe"] is { } colLoaiXe) colLoaiXe.HeaderText = "Loại xe";
+        if (dgvLichSuVao.Columns["ThoiGianVao"] is { } colThoiGianVao) colThoiGianVao.HeaderText = "Giờ vào";
+        if (dgvLichSuVao.Columns["MaThe"] is { } colMaThe) colMaThe.HeaderText = "Mã thẻ";
+        _daCauHinhCotVao = true;
     }
 
     private async void btnChupBienSoVao_Click(object? sender, EventArgs e)
@@ -45,6 +78,12 @@ public partial class FormTramKiemSoat
                 e.SuppressKeyPress = true;
                 await ChupAnhVaNhanDienBienSoVaoAsync();
             }
+            else if (e.KeyCode == Keys.F4)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                TaoPhieuXeKhongBienSoVao();
+            }
             else if (e.KeyCode == Keys.Escape)
             {
                 e.Handled = true;
@@ -56,6 +95,15 @@ public partial class FormTramKiemSoat
                 e.Handled = true;
                 e.SuppressKeyPress = true;
                 _ = LuuPhieuVaoCsdlAsync();
+            }
+        }
+        else if (_cheDoLan == "Ra")
+        {
+            if (e.KeyCode == Keys.F8)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                _ = MoGiaoDienXuLyMatTheAsync();
             }
         }
     }
@@ -191,8 +239,8 @@ public partial class FormTramKiemSoat
                 _coPhieuTamVao = false;
                 txtBienSoVao.Text = string.Empty;
                 txtMaTheNfcVao.Text = string.Empty;
-                HienThongBaoVao("⚠️ Không tìm thấy biển số trong khung hình camera! Vui lòng ấn [Phím Space] để chụp lại.", false);
-                HienThongBaoHeThong("⚠️ Không tìm thấy biển số trong khung hình camera! Vui lòng căn chỉnh góc xe và ấn [Phím Space] (hoặc nút Chụp) để thử lại!", LoaiThongBao.CanhBao);
+                HienThongBaoVao("⚠️ Không tìm thấy biển số! Ấn [Space] để chụp lại, hoặc ấn [F4] nếu là Xe Không Biển Số.", false);
+                HienThongBaoHeThong("⚠️ Không tìm thấy biển số! Ấn [Space] chụp lại hoặc ấn [F4] nếu là xe không biển số/biển mờ.", LoaiThongBao.CanhBao);
                 try { System.Media.SystemSounds.Exclamation.Play(); } catch { }
             }
         }
@@ -205,6 +253,18 @@ public partial class FormTramKiemSoat
             snapshot.Dispose();
             btnChupBienSoVao.Enabled = true;
         }
+    }
+
+    /// <summary>
+    /// Tạo phiếu tạm cho trường hợp phương tiện không có biển số, biển mờ hoặc xe đạp điện (Phím F4)
+    /// </summary>
+    public void TaoPhieuXeKhongBienSoVao()
+    {
+        string maBienSoTam = $"KBS-{DateTime.Now:HHmmss}";
+        KichHoatPhieuTam(maBienSoTam);
+        HienThongBaoVao($"ℹ️ ĐÃ TẠO PHIẾU XE KHÔNG BIỂN SỐ: [{maBienSoTam}] • Vui lòng áp thẻ NFC để cấp vé vào!", true);
+        HienThongBaoHeThong($"ℹ️ Xe không biển số / biển mờ [{maBienSoTam}]. Vui lòng áp thẻ NFC để hoàn tất check-in.", LoaiThongBao.CanhBao);
+        try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
     }
 
     private async void txtMaTheNfcVao_KeyDown(object? sender, KeyEventArgs e)
@@ -289,7 +349,13 @@ public partial class FormTramKiemSoat
                 _anhChupTamVao = null;
             }
 
-            await TaiLichSuVao();
+            ThemVaoDauLichSuVao(new LichSuXeVaoModel
+            {
+                BienSo = bienSo,
+                LoaiXe = _danhSachLoaiXe.FirstOrDefault(x => x.Id == loaiXeId)?.TenLoaiXe ?? "Xe máy",
+                ThoiGianVao = DateTime.Now.ToString("HH:mm:ss dd/MM"),
+                MaThe = string.IsNullOrEmpty(maThe) ? "---" : maThe
+            });
             await CapNhatThongKe();
         }
         catch (Exception ex)
@@ -324,14 +390,31 @@ public partial class FormTramKiemSoat
         HienThongBaoHeThong(thongBao, thanhCong ? LoaiThongBao.ThanhCong : LoaiThongBao.Loi);
     }
 
-    private async Task TaiLichSuVao()
+    private async Task TaiLichSuVao(bool lamMoi = false)
     {
+        if (_dangTaiThemVao) return;
+
+        if (lamMoi)
+        {
+            _hetDuLieuVao = false;
+            this.Invoke(() => _danhSachLichSuVao.Clear());
+        }
+
+        if (_hetDuLieuVao) return;
+
+        _dangTaiThemVao = true;
         try
         {
-            var danhSach = await _dbService.LayDanhSachXeVaoGanDay(15);
+            int boQua = _danhSachLichSuVao.Count;
+            var danhSach = await _dbService.LayDanhSachXeVaoGanDay(boQua, SO_LUONG_TRANG_VAO);
             if (this.IsDisposed) return;
 
-            var duLieu = danhSach.Select(p => new
+            if (danhSach.Count < SO_LUONG_TRANG_VAO)
+            {
+                _hetDuLieuVao = true;
+            }
+
+            var items = danhSach.Select(p => new LichSuXeVaoModel
             {
                 BienSo = p.BienSo,
                 LoaiXe = p.LoaiXe?.TenLoaiXe ?? "Xe máy",
@@ -341,18 +424,51 @@ public partial class FormTramKiemSoat
 
             this.Invoke(() =>
             {
-                dgvLichSuVao.DataSource = duLieu;
-                if (dgvLichSuVao.Columns["BienSo"] is var colBienSo && colBienSo != null)
-                    colBienSo.HeaderText = "Biển số";
-                if (dgvLichSuVao.Columns["LoaiXe"] is var colLoaiXe && colLoaiXe != null)
-                    colLoaiXe.HeaderText = "Loại xe";
-                if (dgvLichSuVao.Columns["ThoiGianVao"] is var colThoiGianVao && colThoiGianVao != null)
-                    colThoiGianVao.HeaderText = "Giờ vào";
-                if (dgvLichSuVao.Columns["MaThe"] is var colMaThe && colMaThe != null)
-                    colMaThe.HeaderText = "Mã thẻ";
+                foreach (var item in items)
+                {
+                    _danhSachLichSuVao.Add(item);
+                }
+                CauHinhCotDgvVao();
             });
         }
         catch { }
+        finally
+        {
+            _dangTaiThemVao = false;
+        }
+    }
+
+    private void KiemTraVaTaiThemVao()
+    {
+        if (_dangTaiThemVao || _hetDuLieuVao || dgvLichSuVao.Rows.Count == 0) return;
+
+        try
+        {
+            int visibleRows = dgvLichSuVao.DisplayedRowCount(false);
+            int firstVisibleRow = dgvLichSuVao.FirstDisplayedScrollingRowIndex;
+            if (firstVisibleRow < 0) return;
+
+            // Khi người dùng cuộn đến gần cuối (còn cách dòng cuối cùng <= 3 hàng)
+            if (firstVisibleRow + visibleRows >= dgvLichSuVao.Rows.Count - 3)
+            {
+                _ = TaiLichSuVao(lamMoi: false);
+            }
+        }
+        catch { }
+    }
+
+    private void ThemVaoDauLichSuVao(LichSuXeVaoModel item)
+    {
+        this.Invoke(() =>
+        {
+            _danhSachLichSuVao.Insert(0, item);
+            CauHinhCotDgvVao();
+            if (dgvLichSuVao.Rows.Count > 0 && dgvLichSuVao.FirstDisplayedScrollingRowIndex <= 1)
+            {
+                dgvLichSuVao.FirstDisplayedScrollingRowIndex = 0;
+            }
+        });
+    }
     }
 
     #endregion

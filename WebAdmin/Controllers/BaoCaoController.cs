@@ -1,6 +1,9 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using WebAdmin.Data;
+using WebAdmin.DTOs;
+using WebAdmin.Entities;
+using WebAdmin.Services;
 
 namespace WebAdmin.Controllers;
 
@@ -354,6 +357,362 @@ public class BaoCaoController : ControllerBase
             trang,
             soLuong,
             duLieu = danhSach
+        });
+    }
+
+    /// <summary>
+    /// Xuất báo cáo Lịch sử xe Vào/Ra ra file Excel (.xlsx) chuẩn
+    /// </summary>
+    [HttpGet("xuat-excel/lich-su")]
+    public async Task<IActionResult> XuatExcelLichSu(
+        [FromQuery] string? tuKhoa,
+        [FromQuery] string? trangThai,
+        [FromQuery] DateTime? tuNgay,
+        [FromQuery] DateTime? denNgay)
+    {
+        var query = _context.PhienGuiXe
+            .Include(p => p.LoaiXe)
+            .Include(p => p.NhanVienVao)
+            .Include(p => p.NhanVienRa)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            query = query.Where(p => p.BienSo.Contains(tuKhoa) || p.TheNfcId.Contains(tuKhoa));
+        }
+
+        if (!string.IsNullOrWhiteSpace(trangThai))
+        {
+            query = query.Where(p => p.TrangThai == trangThai);
+        }
+
+        if (tuNgay.HasValue)
+        {
+            query = query.Where(p => p.ThoiGianVao >= tuNgay.Value.ToUniversalTime());
+        }
+
+        if (denNgay.HasValue)
+        {
+            query = query.Where(p => p.ThoiGianVao <= denNgay.Value.ToUniversalTime());
+        }
+
+        var danhSach = await query
+            .OrderByDescending(p => p.ThoiGianVao)
+            .Take(5000)
+            .ToListAsync();
+
+        var bang = new BaoCaoXlsxHelper.BangDuLieu
+        {
+            TieuDe = "BÁO CÁO LỊCH SỬ XE VÀO / RA BÃI",
+            MoTa = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm} | Tổng số bản ghi: {danhSach.Count}",
+            TenSheet = "LichSuXe",
+            CotTieuDe = new List<string>
+            {
+                "STT", "Biển Số", "Loại Xe", "Mã Thẻ NFC",
+                "Thời Gian Vào", "NV Tiếp Nhận Vào", "Thời Gian Ra", "NV Xác Nhận Ra",
+                "Tiền Thu (VNĐ)", "Trạng Thái", "Ghi Chú"
+            }
+        };
+
+        for (int i = 0; i < danhSach.Count; i++)
+        {
+            var p = danhSach[i];
+            var tt = p.TrangThai switch
+            {
+                "DangGui" => "Đang gửi",
+                "DaRa" => "Đã ra",
+                "CanhBao" => "Cảnh báo",
+                _ => p.TrangThai
+            };
+
+            bang.HangDuLieu.Add(new List<object?>
+            {
+                i + 1,
+                p.BienSo,
+                p.LoaiXe?.TenLoaiXe ?? "Không xác định",
+                p.TheNfcId,
+                p.ThoiGianVao,
+                p.NhanVienVao?.HoTen ?? "",
+                p.ThoiGianRa,
+                p.NhanVienRa?.HoTen ?? "",
+                p.SoTien,
+                tt,
+                p.GhiChu ?? ""
+            });
+        }
+
+        var fileBytes = BaoCaoXlsxHelper.TaoTepExcel(bang);
+        var fileName = $"BaoCao_LichSuXe_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
+        return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+    }
+
+    /// <summary>
+    /// Xuất báo cáo Doanh thu ra file Excel (.xlsx) theo ngày/tuần/tháng/năm
+    /// </summary>
+    [HttpGet("xuat-excel/doanh-thu")]
+    public async Task<IActionResult> XuatExcelDoanhThu(
+        [FromQuery] string kieu = "thang",
+        [FromQuery] int? thang = null,
+        [FromQuery] int? nam = null)
+    {
+        var namChon = nam ?? DateTime.UtcNow.Year;
+        var bang = new BaoCaoXlsxHelper.BangDuLieu
+        {
+            TieuDe = $"BÁO CÁO THỐNG KÊ DOANH THU BÃI XE (NĂM {namChon})",
+            MoTa = $"Thời gian xuất: {DateTime.Now:dd/MM/yyyy HH:mm} - Hệ thống Quản lý Bãi xe Thông minh",
+            TenSheet = "DoanhThu",
+            CotTieuDe = new List<string> { "STT", "Thời Gian / Mốc", "Số Lượt Xe Vào/Ra", "Doanh Thu (VNĐ)" }
+        };
+
+        if (kieu == "ngay")
+        {
+            var today = DateTime.UtcNow.Date;
+            var start = today;
+            var end = today.AddDays(1);
+            var data = await _context.PhienGuiXe
+                .Where(p => p.ThoiGianRa >= start && p.ThoiGianRa < end && p.TrangThai == "DaRa")
+                .GroupBy(p => p.ThoiGianRa!.Value.Hour)
+                .Select(g => new { Gio = g.Key, SoLuot = g.Count(), DoanhThu = g.Sum(x => x.SoTien) })
+                .ToDictionaryAsync(x => x.Gio);
+
+            bang.TieuDe = $"BÁO CÁO DOANH THU THEO GIỜ NGÀY {today:dd/MM/yyyy}";
+            bang.CotTieuDe[1] = "Khung Giờ";
+
+            for (int h = 0; h < 24; h++)
+            {
+                var luot = data.TryGetValue(h, out var item) ? item.SoLuot : 0;
+                var tien = data.TryGetValue(h, out item) ? item.DoanhThu : 0m;
+                bang.HangDuLieu.Add(new List<object?> { h + 1, $"{h:D2}:00 - {h:D2}:59", luot, tien });
+            }
+        }
+        else if (kieu == "tuan")
+        {
+            var end = DateTime.UtcNow.Date.AddDays(1);
+            var start = end.AddDays(-7);
+            var data = await _context.PhienGuiXe
+                .Where(p => p.ThoiGianRa >= start && p.ThoiGianRa < end && p.TrangThai == "DaRa")
+                .GroupBy(p => p.ThoiGianRa!.Value.Date)
+                .Select(g => new { Ngay = g.Key, SoLuot = g.Count(), DoanhThu = g.Sum(x => x.SoTien) })
+                .ToDictionaryAsync(x => x.Ngay);
+
+            bang.TieuDe = "BÁO CÁO DOANH THU 7 NGÀY GẦN NHẤT";
+            bang.CotTieuDe[1] = "Ngày";
+
+            for (int i = 0; i < 7; i++)
+            {
+                var d = start.AddDays(i);
+                var luot = data.TryGetValue(d, out var item) ? item.SoLuot : 0;
+                var tien = data.TryGetValue(d, out item) ? item.DoanhThu : 0m;
+                bang.HangDuLieu.Add(new List<object?> { i + 1, $"{d:dd/MM/yyyy}", luot, tien });
+            }
+        }
+        else
+        {
+            var start = new DateTime(namChon, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            var end = start.AddYears(1);
+            var data = await _context.PhienGuiXe
+                .Where(p => p.ThoiGianRa >= start && p.ThoiGianRa < end && p.TrangThai == "DaRa")
+                .GroupBy(p => p.ThoiGianRa!.Value.Month)
+                .Select(g => new { Thang = g.Key, SoLuot = g.Count(), DoanhThu = g.Sum(x => x.SoTien) })
+                .ToDictionaryAsync(x => x.Thang);
+
+            bang.CotTieuDe[1] = "Tháng";
+            for (int m = 1; m <= 12; m++)
+            {
+                var luot = data.TryGetValue(m, out var item) ? item.SoLuot : 0;
+                var tien = data.TryGetValue(m, out item) ? item.DoanhThu : 0m;
+                bang.HangDuLieu.Add(new List<object?> { m, $"Tháng {m:D2}/{namChon}", luot, tien });
+            }
+        }
+
+        var fileBytes = BaoCaoXlsxHelper.TaoTepExcel(bang);
+        var fileName = $"BaoCao_DoanhThu_{kieu}_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
+        return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+    }
+
+    /// <summary>
+    /// Xuất báo cáo Danh sách Vé Tháng ra file Excel (.xlsx)
+    /// </summary>
+    [HttpGet("xuat-excel/ve-thang")]
+    public async Task<IActionResult> XuatExcelVeThang(
+        [FromQuery] string? tuKhoa,
+        [FromQuery] string? trangThai)
+    {
+        var query = _context.VeThang
+            .Include(v => v.LoaiXe)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(tuKhoa))
+        {
+            query = query.Where(v => v.TheNfcId.Contains(tuKhoa) || 
+                                     v.HoTenChuXe.Contains(tuKhoa) || 
+                                     v.BienSoXe.Contains(tuKhoa));
+        }
+
+        if (trangThai == "HoatDong")
+        {
+            query = query.Where(v => v.TrangThai && v.NgayHetHan >= DateTime.UtcNow);
+        }
+        else if (trangThai == "HetHan")
+        {
+            query = query.Where(v => v.TrangThai && v.NgayHetHan < DateTime.UtcNow);
+        }
+        else if (trangThai == "Khoa")
+        {
+            query = query.Where(v => !v.TrangThai);
+        }
+
+        var danhSach = await query
+            .OrderByDescending(v => v.NgayBatDau)
+            .Take(5000)
+            .ToListAsync();
+
+        var loaiXeList = await _context.LoaiXe.ToDictionaryAsync(x => x.Id, x => x.TenLoaiXe);
+
+        var bang = new BaoCaoXlsxHelper.BangDuLieu
+        {
+            TieuDe = "BÁO CÁO DANH SÁCH VÉ THÁNG PHƯƠNG TIỆN",
+            MoTa = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm} | Tổng số vé: {danhSach.Count}",
+            TenSheet = "VeThang",
+            CotTieuDe = new List<string>
+            {
+                "STT", "Mã Thẻ NFC", "Họ Tên Chủ Xe", "Số Điện Thoại",
+                "Biển Số Đăng Ký", "Các Loại Xe Áp Dụng", "Ngày Bắt Đầu", "Ngày Hết Hạn",
+                "Còn Hạn (Ngày)", "Trạng Thái", "Ghi Chú"
+            }
+        };
+
+        var now = DateTime.UtcNow;
+        for (int i = 0; i < danhSach.Count; i++)
+        {
+            var v = danhSach[i];
+            var tenCacLoaiXe = string.Join(", ", v.CacLoaiXeChoPhep.Select(id => loaiXeList.TryGetValue(id, out var name) ? name : $"Loại #{id}"));
+            if (string.IsNullOrWhiteSpace(tenCacLoaiXe)) tenCacLoaiXe = v.LoaiXe?.TenLoaiXe ?? "";
+
+            var conHan = v.TrangThai && v.NgayHetHan >= now;
+            var soNgay = (int)Math.Ceiling((v.NgayHetHan - now).TotalDays);
+            var tt = !v.TrangThai ? "Đang tạm khóa" : (conHan ? "Đang hoạt động" : "Đã hết hạn");
+
+            bang.HangDuLieu.Add(new List<object?>
+            {
+                i + 1,
+                v.TheNfcId,
+                v.HoTenChuXe,
+                v.SoDienThoai ?? "",
+                v.BienSoXe,
+                tenCacLoaiXe,
+                v.NgayBatDau,
+                v.NgayHetHan,
+                v.TrangThai && soNgay > 0 ? soNgay : 0,
+                tt,
+                v.GhiChu ?? ""
+            });
+        }
+
+        var fileBytes = BaoCaoXlsxHelper.TaoTepExcel(bang);
+        var fileName = $"BaoCao_VeThang_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
+        return File(fileBytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", fileName);
+    }
+
+    /// <summary>
+    /// Danh sách các phương tiện gửi qua đêm / quá hạn trong bãi (quá 24h, 3 ngày, 7 ngày)
+    /// </summary>
+    [HttpGet("xe-gui-qua-han")]
+    public async Task<IActionResult> LayDanhSachXeGuiQuaHan()
+    {
+        var now = DateTime.UtcNow;
+        var danhSach = await _context.PhienGuiXe
+            .Include(p => p.LoaiXe)
+            .Where(p => p.TrangThai == "DangGui")
+            .OrderBy(p => p.ThoiGianVao)
+            .ToListAsync();
+
+        var ketQua = danhSach
+            .Select(p =>
+            {
+                var soGio = Math.Round((now - p.ThoiGianVao).TotalHours, 1);
+                var soNgay = Math.Round((now - p.ThoiGianVao).TotalDays, 1);
+                string mucDo;
+                if (soGio >= 168) mucDo = "Qua7Ngay";
+                else if (soGio >= 72) mucDo = "Qua3Ngay";
+                else if (soGio >= 24) mucDo = "Qua24h";
+                else mucDo = "BinhThuong";
+
+                return new XeGuiQuaHanDto
+                {
+                    Id = p.Id,
+                    BienSo = p.BienSo,
+                    MaTheNfc = p.TheNfcId,
+                    TenLoaiXe = p.LoaiXe?.TenLoaiXe ?? "Không xác định",
+                    ThoiGianVao = p.ThoiGianVao,
+                    SoGioGui = soGio,
+                    SoNgayGui = soNgay,
+                    MucDoCanhBao = mucDo,
+                    GhiChu = p.GhiChu
+                };
+            })
+            .Where(x => x.MucDoCanhBao != "BinhThuong")
+            .ToList();
+
+        return Ok(new
+        {
+            tongSoXeQuaHan = ketQua.Count,
+            qua24h = ketQua.Count(x => x.MucDoCanhBao == "Qua24h"),
+            qua3Ngay = ketQua.Count(x => x.MucDoCanhBao == "Qua3Ngay"),
+            qua7Ngay = ketQua.Count(x => x.MucDoCanhBao == "Qua7Ngay"),
+            danhSach = ketQua
+        });
+    }
+
+    /// <summary>
+    /// Xử lý sự cố mất thẻ vé lượt: tính tiền gửi + tiền đền bù thẻ, khóa thẻ cũ và cho xe ra
+    /// </summary>
+    [HttpPost("xu-ly-mat-the")]
+    public async Task<IActionResult> XuLyMatThe([FromBody] XuLyMatTheDto dto)
+    {
+        var phien = await _context.PhienGuiXe
+            .Include(p => p.LoaiXe)
+            .FirstOrDefaultAsync(p => p.Id == dto.PhienGuiXeId);
+
+        if (phien == null || phien.TrangThai != "DangGui")
+        {
+            return BadRequest(new { thongBao = "Không tìm thấy phiên gửi xe đang hoạt động!" });
+        }
+
+        var bangGia = await _context.BangGia.FirstOrDefaultAsync(b => b.LoaiXeId == phien.LoaiXeId);
+        var tinhTienService = new TinhTienService();
+        var thoiGianRa = DateTime.UtcNow;
+        var phiGui = tinhTienService.TinhTienGuiXe(bangGia ?? new BangGia { GiaCoBan = 5000 }, phien.ThoiGianVao, thoiGianRa, "VangLai");
+        var phiDenBu = dto.PhiDenBu > 0 ? dto.PhiDenBu : 50000m;
+        var tongTien = phiGui + phiDenBu;
+
+        phien.ThoiGianRa = thoiGianRa;
+        phien.NhanVienRaId = dto.NhanVienRaId;
+        phien.SoTien = tongTien;
+        phien.TrangThai = "DaRa";
+        phien.GhiChu = $"[MẤT THẺ NFC {phien.TheNfcId}] Thu phí gửi: {phiGui:N0}đ + Đền bù thẻ: {phiDenBu:N0}đ. {dto.GhiChu}".Trim();
+
+        // Tạm khóa vé tháng liên quan (nếu thẻ này có đăng ký vé tháng) để tránh gian lận
+        var veThang = await _context.VeThang.FirstOrDefaultAsync(v => v.TheNfcId == phien.TheNfcId);
+        if (veThang != null)
+        {
+            veThang.TrangThai = false;
+            veThang.GhiChu = $"[TẠM KHÓA DO BÁO MẤT THẺ NGÀY {DateTime.Now:dd/MM/yyyy}] {veThang.GhiChu}".Trim();
+        }
+
+        await _context.SaveChangesAsync();
+
+        return Ok(new
+        {
+            thanhCong = true,
+            thongBao = $"Đã xử lý sự cố mất thẻ thành công cho xe [{phien.BienSo}]. Tổng thu: {tongTien:N0} VNĐ (Tiền gửi: {phiGui:N0}đ, Đền bù thẻ: {phiDenBu:N0}đ).",
+            phiGui,
+            phiDenBu,
+            tongTien,
+            bienSo = phien.BienSo,
+            maTheNfc = phien.TheNfcId,
+            thoiGianVao = phien.ThoiGianVao,
+            thoiGianRa = phien.ThoiGianRa
         });
     }
 }
