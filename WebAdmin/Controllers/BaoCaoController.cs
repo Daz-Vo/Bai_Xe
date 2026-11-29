@@ -9,14 +9,9 @@ namespace WebAdmin.Controllers;
 
 [ApiController]
 [Route("api/bao-cao")]
-public class BaoCaoController : ControllerBase
+public class BaoCaoController(BaiXeDbContext context) : ControllerBase
 {
-    private readonly BaiXeDbContext _context;
-
-    public BaoCaoController(BaiXeDbContext context)
-    {
-        _context = context;
-    }
+    private readonly BaiXeDbContext _context = context;
 
     [HttpGet("tong-quan")]
     public async Task<IActionResult> LayThongKeTongQuan()
@@ -98,12 +93,16 @@ public class BaoCaoController : ControllerBase
             });
 
         // 24 khung giờ từ 00:00 đến 23:00
-        var duLieu = Enumerable.Range(0, 24).Select(gio => new
+        var duLieu = Enumerable.Range(0, 24).Select(gio =>
         {
-            nhan = $"{gio:D2}:00",
-            gio = gio,
-            doanhThu = nhom.ContainsKey(gio) ? nhom[gio].DoanhThu : 0m,
-            soLuotXe = nhom.ContainsKey(gio) ? nhom[gio].SoLuotXe : 0
+            var thongKe = nhom.GetValueOrDefault(gio);
+            return new
+            {
+                nhan = $"{gio:D2}:00",
+                gio,
+                doanhThu = thongKe?.DoanhThu ?? 0m,
+                soLuotXe = thongKe?.SoLuotXe ?? 0
+            };
         }).ToList();
 
         return Ok(new
@@ -149,19 +148,20 @@ public class BaoCaoController : ControllerBase
                 SoLuotXe = g.Count()
             });
 
-        string[] tenThu = { "CN", "T2", "T3", "T4", "T5", "T6", "T7" };
+        string[] tenThu = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
 
         var duLieu = Enumerable.Range(0, 7).Select(i =>
         {
             var date = ngayBatDau.AddDays(i);
             var thu = tenThu[(int)date.DayOfWeek];
+            var thongKe = nhom.GetValueOrDefault(date);
             return new
             {
                 nhan = $"{thu} ({date:dd/MM})",
                 ngay = date.ToString("dd/MM"),
                 ngayDayDu = date.ToString("dd/MM/yyyy"),
-                doanhThu = nhom.ContainsKey(date) ? nhom[date].DoanhThu : 0m,
-                soLuotXe = nhom.ContainsKey(date) ? nhom[date].SoLuotXe : 0
+                doanhThu = thongKe?.DoanhThu ?? 0m,
+                soLuotXe = thongKe?.SoLuotXe ?? 0
             };
         }).ToList();
 
@@ -198,15 +198,19 @@ public class BaoCaoController : ControllerBase
                     SoLuotXe = g.Count()
                 });
 
-            var duLieuNgay = Enumerable.Range(1, soNgay).Select(ngay => new
+            var duLieuNgay = Enumerable.Range(1, soNgay).Select(ngay =>
             {
-                nhan = $"N{ngay:D2}",
-                tenDayDu = $"Ngày {ngay:D2}/{thangChon:D2}/{namChon}",
-                ngay = ngay,
-                thang = thangChon,
-                nam = namChon,
-                doanhThu = nhom.ContainsKey(ngay) ? nhom[ngay].DoanhThu : 0m,
-                soLuotXe = nhom.ContainsKey(ngay) ? nhom[ngay].SoLuotXe : 0
+                var thongKe = nhom.GetValueOrDefault(ngay);
+                return new
+                {
+                    nhan = $"N{ngay:D2}",
+                    tenDayDu = $"Ngày {ngay:D2}/{thangChon:D2}/{namChon}",
+                    ngay,
+                    thang = thangChon,
+                    nam = namChon,
+                    doanhThu = thongKe?.DoanhThu ?? 0m,
+                    soLuotXe = thongKe?.SoLuotXe ?? 0
+                };
             }).ToList();
 
             return Ok(new
@@ -237,14 +241,18 @@ public class BaoCaoController : ControllerBase
                     SoLuotXe = g.Count()
                 });
 
-            var duLieuThang = Enumerable.Range(1, 12).Select(t => new
+            var duLieuThang = Enumerable.Range(1, 12).Select(t =>
             {
-                nhan = $"T{t}",
-                tenDayDu = $"Tháng {t}/{namChon}",
-                thang = t,
-                nam = namChon,
-                doanhThu = nhom.ContainsKey(t) ? nhom[t].DoanhThu : 0m,
-                soLuotXe = nhom.ContainsKey(t) ? nhom[t].SoLuotXe : 0
+                var thongKe = nhom.GetValueOrDefault(t);
+                return new
+                {
+                    nhan = $"T{t}",
+                    tenDayDu = $"Tháng {t}/{namChon}",
+                    thang = t,
+                    nam = namChon,
+                    doanhThu = thongKe?.DoanhThu ?? 0m,
+                    soLuotXe = thongKe?.SoLuotXe ?? 0
+                };
             }).ToList();
 
             return Ok(new
@@ -278,13 +286,17 @@ public class BaoCaoController : ControllerBase
                 SoLuotXe = g.Count()
             });
 
-        var duLieu = Enumerable.Range(namBatDau, soNam).Select(nam => new
+        var duLieu = Enumerable.Range(namBatDau, soNam).Select(nam =>
         {
-            nhan = $"Năm {nam}",
-            tenDayDu = $"Năm {nam}",
-            nam = nam,
-            doanhThu = nhom.ContainsKey(nam) ? nhom[nam].DoanhThu : 0m,
-            soLuotXe = nhom.ContainsKey(nam) ? nhom[nam].SoLuotXe : 0
+            var thongKe = nhom.GetValueOrDefault(nam);
+            return new
+            {
+                nhan = $"Năm {nam}",
+                tenDayDu = $"Năm {nam}",
+                nam,
+                doanhThu = thongKe?.DoanhThu ?? 0m,
+                soLuotXe = thongKe?.SoLuotXe ?? 0
+            };
         }).ToList();
 
         return Ok(new
@@ -406,12 +418,12 @@ public class BaoCaoController : ControllerBase
             TieuDe = "BÁO CÁO LỊCH SỬ XE VÀO / RA BÃI",
             MoTa = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm} | Tổng số bản ghi: {danhSach.Count}",
             TenSheet = "LichSuXe",
-            CotTieuDe = new List<string>
-            {
+            CotTieuDe =
+            [
                 "STT", "Biển Số", "Loại Xe", "Mã Thẻ NFC",
                 "Thời Gian Vào", "NV Tiếp Nhận Vào", "Thời Gian Ra", "NV Xác Nhận Ra",
                 "Tiền Thu (VNĐ)", "Trạng Thái", "Ghi Chú"
-            }
+            ]
         };
 
         for (int i = 0; i < danhSach.Count; i++)
@@ -425,8 +437,7 @@ public class BaoCaoController : ControllerBase
                 _ => p.TrangThai
             };
 
-            bang.HangDuLieu.Add(new List<object?>
-            {
+            bang.HangDuLieu.Add([
                 i + 1,
                 p.BienSo,
                 p.LoaiXe?.TenLoaiXe ?? "Không xác định",
@@ -438,8 +449,24 @@ public class BaoCaoController : ControllerBase
                 p.SoTien,
                 tt,
                 p.GhiChu ?? ""
-            });
+            ]);
         }
+
+        var tongTienLichSu = danhSach.Sum(x => x.SoTien);
+        bang.HangTongCong =
+        [
+            "",
+            "TỔNG CỘNG",
+            $"{danhSach.Count} lượt xe",
+            "",
+            "",
+            "",
+            "",
+            "",
+            tongTienLichSu,
+            "",
+            ""
+        ];
 
         var fileBytes = BaoCaoXlsxHelper.TaoTepExcel(bang);
         var fileName = $"BaoCao_LichSuXe_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
@@ -452,7 +479,6 @@ public class BaoCaoController : ControllerBase
     [HttpGet("xuat-excel/doanh-thu")]
     public async Task<IActionResult> XuatExcelDoanhThu(
         [FromQuery] string kieu = "thang",
-        [FromQuery] int? thang = null,
         [FromQuery] int? nam = null)
     {
         var namChon = nam ?? DateTime.UtcNow.Year;
@@ -461,7 +487,7 @@ public class BaoCaoController : ControllerBase
             TieuDe = $"BÁO CÁO THỐNG KÊ DOANH THU BÃI XE (NĂM {namChon})",
             MoTa = $"Thời gian xuất: {DateTime.Now:dd/MM/yyyy HH:mm} - Hệ thống Quản lý Bãi xe Thông minh",
             TenSheet = "DoanhThu",
-            CotTieuDe = new List<string> { "STT", "Thời Gian / Mốc", "Số Lượt Xe Vào/Ra", "Doanh Thu (VNĐ)" }
+            CotTieuDe = ["STT", "Thời Gian / Mốc", "Số Lượt Xe Vào/Ra", "Doanh Thu (VNĐ)"]
         };
 
         if (kieu == "ngay")
@@ -482,8 +508,12 @@ public class BaoCaoController : ControllerBase
             {
                 var luot = data.TryGetValue(h, out var item) ? item.SoLuot : 0;
                 var tien = data.TryGetValue(h, out item) ? item.DoanhThu : 0m;
-                bang.HangDuLieu.Add(new List<object?> { h + 1, $"{h:D2}:00 - {h:D2}:59", luot, tien });
+                bang.HangDuLieu.Add([h + 1, $"{h:D2}:00 - {h:D2}:59", luot, tien]);
             }
+
+            var tongLuotNgay = data.Values.Sum(x => x.SoLuot);
+            var tongTienNgay = data.Values.Sum(x => x.DoanhThu);
+            bang.HangTongCong = ["", "TỔNG CỘNG", tongLuotNgay, tongTienNgay];
         }
         else if (kieu == "tuan")
         {
@@ -503,8 +533,12 @@ public class BaoCaoController : ControllerBase
                 var d = start.AddDays(i);
                 var luot = data.TryGetValue(d, out var item) ? item.SoLuot : 0;
                 var tien = data.TryGetValue(d, out item) ? item.DoanhThu : 0m;
-                bang.HangDuLieu.Add(new List<object?> { i + 1, $"{d:dd/MM/yyyy}", luot, tien });
+                bang.HangDuLieu.Add([i + 1, $"{d:dd/MM/yyyy}", luot, tien]);
             }
+
+            var tongLuotTuan = data.Values.Sum(x => x.SoLuot);
+            var tongTienTuan = data.Values.Sum(x => x.DoanhThu);
+            bang.HangTongCong = ["", "TỔNG CỘNG", tongLuotTuan, tongTienTuan];
         }
         else
         {
@@ -521,8 +555,12 @@ public class BaoCaoController : ControllerBase
             {
                 var luot = data.TryGetValue(m, out var item) ? item.SoLuot : 0;
                 var tien = data.TryGetValue(m, out item) ? item.DoanhThu : 0m;
-                bang.HangDuLieu.Add(new List<object?> { m, $"Tháng {m:D2}/{namChon}", luot, tien });
+                bang.HangDuLieu.Add([m, $"Tháng {m:D2}/{namChon}", luot, tien]);
             }
+
+            var tongLuotThang = data.Values.Sum(x => x.SoLuot);
+            var tongTienThang = data.Values.Sum(x => x.DoanhThu);
+            bang.HangTongCong = ["", "TỔNG CỘNG", tongLuotThang, tongTienThang];
         }
 
         var fileBytes = BaoCaoXlsxHelper.TaoTepExcel(bang);
@@ -574,12 +612,12 @@ public class BaoCaoController : ControllerBase
             TieuDe = "BÁO CÁO DANH SÁCH VÉ THÁNG PHƯƠNG TIỆN",
             MoTa = $"Ngày xuất: {DateTime.Now:dd/MM/yyyy HH:mm} | Tổng số vé: {danhSach.Count}",
             TenSheet = "VeThang",
-            CotTieuDe = new List<string>
-            {
+            CotTieuDe =
+            [
                 "STT", "Mã Thẻ NFC", "Họ Tên Chủ Xe", "Số Điện Thoại",
                 "Biển Số Đăng Ký", "Các Loại Xe Áp Dụng", "Ngày Bắt Đầu", "Ngày Hết Hạn",
                 "Còn Hạn (Ngày)", "Trạng Thái", "Ghi Chú"
-            }
+            ]
         };
 
         var now = DateTime.UtcNow;
@@ -593,8 +631,7 @@ public class BaoCaoController : ControllerBase
             var soNgay = (int)Math.Ceiling((v.NgayHetHan - now).TotalDays);
             var tt = !v.TrangThai ? "Đang tạm khóa" : (conHan ? "Đang hoạt động" : "Đã hết hạn");
 
-            bang.HangDuLieu.Add(new List<object?>
-            {
+            bang.HangDuLieu.Add([
                 i + 1,
                 v.TheNfcId,
                 v.HoTenChuXe,
@@ -606,8 +643,23 @@ public class BaoCaoController : ControllerBase
                 v.TrangThai && soNgay > 0 ? soNgay : 0,
                 tt,
                 v.GhiChu ?? ""
-            });
+            ]);
         }
+
+        bang.HangTongCong =
+        [
+            "",
+            "TỔNG CỘNG",
+            $"{danhSach.Count} vé tháng",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+        ];
 
         var fileBytes = BaoCaoXlsxHelper.TaoTepExcel(bang);
         var fileName = $"BaoCao_VeThang_{DateTime.Now:yyyyMMdd_HHmm}.xlsx";
@@ -633,9 +685,9 @@ public class BaoCaoController : ControllerBase
                 var soGio = Math.Round((now - p.ThoiGianVao).TotalHours, 1);
                 var soNgay = Math.Round((now - p.ThoiGianVao).TotalDays, 1);
                 string mucDo;
-                if (soGio >= 168) mucDo = "Qua7Ngay";
-                else if (soGio >= 72) mucDo = "Qua3Ngay";
-                else if (soGio >= 24) mucDo = "Qua24h";
+                if (soGio >= 168) mucDo = "Qua7Ngay";       // Quá 7 ngày: Nguy cơ bỏ bãi
+                else if (soGio >= 72) mucDo = "Qua3Ngay";   // Quá 3 ngày: Cảnh báo lưu bãi lâu
+                else if (soGio >= 24) mucDo = "QuaDemHopLe"; // 24h - 72h: Gửi qua đêm hợp lệ (tính phí qua đêm thông thường)
                 else mucDo = "BinhThuong";
 
                 return new XeGuiQuaHanDto
@@ -656,8 +708,10 @@ public class BaoCaoController : ControllerBase
 
         return Ok(new
         {
-            tongSoXeQuaHan = ketQua.Count,
-            qua24h = ketQua.Count(x => x.MucDoCanhBao == "Qua24h"),
+            tongSoXe = ketQua.Count,
+            tongSoXeQuaHan = ketQua.Count(x => x.MucDoCanhBao != "QuaDemHopLe"), // Xe thực sự vượt mức quy định (>= 3 ngày)
+            quaDemHopLe = ketQua.Count(x => x.MucDoCanhBao == "QuaDemHopLe"),
+            qua24h = ketQua.Count(x => x.MucDoCanhBao == "QuaDemHopLe"),
             qua3Ngay = ketQua.Count(x => x.MucDoCanhBao == "Qua3Ngay"),
             qua7Ngay = ketQua.Count(x => x.MucDoCanhBao == "Qua7Ngay"),
             danhSach = ketQua

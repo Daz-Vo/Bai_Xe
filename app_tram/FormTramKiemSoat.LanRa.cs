@@ -27,6 +27,7 @@ public partial class FormTramKiemSoat
     {
         txtBienSoRaDoiSoat.TextChanged += txtBienSoRaDoiSoat_TextChanged;
         btnGiaLapSaiBienSo.Click += btnGiaLapSaiBienSo_Click;
+        picAnhXeVao.DoubleClick += (s, e) => XemAnhXeVaoPhongTo();
 
         dgvLichSuRa.DataSource = _danhSachLichSuRa;
         CauHinhCotDgvRa();
@@ -54,6 +55,7 @@ public partial class FormTramKiemSoat
         if (dgvLichSuRa.Columns["ThoiGianRa"] is { } colThoiGianRa) colThoiGianRa.HeaderText = "Giờ ra";
         if (dgvLichSuRa.Columns["SoTien"] is { } colSoTien) colSoTien.HeaderText = "Tiền thu";
         if (dgvLichSuRa.Columns["MaThe"] is { } colMaThe) colMaThe.HeaderText = "Mã thẻ";
+        if (dgvLichSuRa.Columns["AnhVao"] is { } colAnhVao) colAnhVao.Visible = false;
         _daCauHinhCotRa = true;
     }
 
@@ -119,6 +121,9 @@ public partial class FormTramKiemSoat
 
             if (ketQua != null)
             {
+                // Hiển thị ảnh lúc xe vào lên ô đối soát
+                HienThiAnhXeVaoDoiSoat(ketQua.AnhVao, ketQua.BienSo, ketQua.ThoiGianVao);
+
                 lblBienSoDoiSoat.Text = ketQua.BienSo;
                 lblGioVaoDoiSoat.Text = $"Vào: {ketQua.ThoiGianVao.ToLocalTime():HH:mm:ss dd/MM}";
 
@@ -149,16 +154,27 @@ public partial class FormTramKiemSoat
                 // Thực hiện đối soát biển số: BÁO XANH hoặc BÁO ĐỎ
                 DanhGiaTrangThaiKhop();
             }
+            else
+            {
+                _ketQuaTinhTienHienTai = null;
+                VoHieuHoaNutChoXeRa();
+            }
         }
         catch (Exception ex)
         {
+            _ketQuaTinhTienHienTai = null;
+            VoHieuHoaNutChoXeRa();
             HienThongBaoRa($"❌ {ex.Message}", false);
         }
     }
 
     private void DanhGiaTrangThaiKhop()
     {
-        if (_ketQuaTinhTienHienTai == null) return;
+        if (_ketQuaTinhTienHienTai == null)
+        {
+            VoHieuHoaNutChoXeRa();
+            return;
+        }
 
         var bienSoGoc = _ketQuaTinhTienHienTai.BienSo.Trim().ToUpper().Replace(".", "").Replace("-", "").Replace(" ", "");
         var bienSoRa = (txtBienSoRaDoiSoat.Text ?? "").Trim().ToUpper().Replace(".", "").Replace("-", "").Replace(" ", "");
@@ -167,17 +183,51 @@ public partial class FormTramKiemSoat
 
         if (khop)
         {
-            // BÁO XANH: Trùng khớp tuyệt đối -> Hợp lệ cho xe ra
-            lblTrangThaiKhop.BackColor = Color.FromArgb(6, 78, 59);
-            lblTrangThaiKhop.ForeColor = Color.FromArgb(52, 211, 153);
-            lblTrangThaiKhop.Text = _ketQuaTinhTienHienTai.LaVeThang
-                ? "🟢 TRÙNG KHỚP TUYỆT ĐỐI • VÉ THÁNG (0 ĐỒNG)"
-                : "🟢 TRÙNG KHỚP TUYỆT ĐỐI • HỢP LỆ CHO XE RA";
-            btnChoXeRa.Enabled = true;
-            btnChoXeRa.BackColor = Color.FromArgb(217, 119, 6);
+            if (_ketQuaTinhTienHienTai.LaVeThang)
+            {
+                // BÁO XANH: Trùng khớp tuyệt đối & Vé tháng còn hạn
+                lblTrangThaiKhop.BackColor = Color.FromArgb(6, 78, 59);
+                lblTrangThaiKhop.ForeColor = Color.FromArgb(52, 211, 153);
+                lblTrangThaiKhop.Text = "🟢 TRÙNG KHỚP TUYỆT ĐỐI • VÉ THÁNG HỢP LỆ (0 ĐỒNG)";
 
-            string phiHienThi = _ketQuaTinhTienHienTai.LaVeThang ? "0 đ (VÉ THÁNG)" : $"{_ketQuaTinhTienHienTai.SoTien:N0} đ";
-            HienThongBaoHeThong($"🟢 BIỂN SỐ TRÙNG KHỚP [{bienSoGoc}] • TIỀN PHÍ: {phiHienThi} • SẴN SÀNG CHO XE RA", LoaiThongBao.ThanhCong);
+                btnChoXeRa.Enabled = true;
+                btnChoXeRa.BackColor = Color.FromArgb(5, 150, 105);
+                btnChoXeRa.ForeColor = Color.White;
+                btnChoXeRa.Cursor = Cursors.Hand;
+                btnChoXeRa.Text = "🎟️ XÁC NHẬN CHO XE RA (MIỄN PHÍ VÉ THÁNG - Enter / F9)";
+
+                HienThongBaoHeThong($"🟢 BIỂN SỐ TRÙNG KHỚP [{bienSoGoc}] • VÉ THÁNG HỢP LỆ (0 đ) • SẴN SÀNG CHO XE RA", LoaiThongBao.ThanhCong);
+            }
+            else if (!string.IsNullOrEmpty(_ketQuaTinhTienHienTai.ThongTinVeThang) && _ketQuaTinhTienHienTai.ThongTinVeThang.Contains("⚠️"))
+            {
+                // BÁO VÀNG / CAM: Thẻ vé tháng nhưng không đúng xe HOẶC vé tháng hết hạn -> Vẫn thu tiền vé vãng lai & Cảnh báo rõ ràng
+                lblTrangThaiKhop.BackColor = Color.FromArgb(120, 53, 15);
+                lblTrangThaiKhop.ForeColor = Color.FromArgb(254, 240, 138);
+                lblTrangThaiKhop.Text = $"{_ketQuaTinhTienHienTai.ThongTinVeThang} • TIỀN PHÍ: {_ketQuaTinhTienHienTai.SoTien:N0} đ";
+
+                btnChoXeRa.Enabled = true;
+                btnChoXeRa.BackColor = Color.FromArgb(217, 119, 6);
+                btnChoXeRa.ForeColor = Color.White;
+                btnChoXeRa.Cursor = Cursors.Hand;
+                btnChoXeRa.Text = $"💰 XÁC NHẬN THU {_ketQuaTinhTienHienTai.SoTien:N0} đ & CHO XE RA (Enter / F9)";
+
+                HienThongBaoHeThong($"{_ketQuaTinhTienHienTai.ThongTinVeThang} • TIỀN PHÍ CẦN THU: {_ketQuaTinhTienHienTai.SoTien:N0} đ", LoaiThongBao.CanhBao);
+            }
+            else
+            {
+                // BÁO XANH: Vé vãng lai hợp lệ
+                lblTrangThaiKhop.BackColor = Color.FromArgb(6, 78, 59);
+                lblTrangThaiKhop.ForeColor = Color.FromArgb(52, 211, 153);
+                lblTrangThaiKhop.Text = "🟢 TRÙNG KHỚP TUYỆT ĐỐI • HỢP LỆ CHO XE RA";
+
+                btnChoXeRa.Enabled = true;
+                btnChoXeRa.BackColor = Color.FromArgb(5, 150, 105);
+                btnChoXeRa.ForeColor = Color.White;
+                btnChoXeRa.Cursor = Cursors.Hand;
+                btnChoXeRa.Text = $"💰 XÁC NHẬN THU {_ketQuaTinhTienHienTai.SoTien:N0} đ & CHO XE RA (Enter / F9)";
+
+                HienThongBaoHeThong($"🟢 BIỂN SỐ TRÙNG KHỚP [{bienSoGoc}] • TIỀN PHÍ: {_ketQuaTinhTienHienTai.SoTien:N0} đ • SẴN SÀNG CHO XE RA", LoaiThongBao.ThanhCong);
+            }
         }
         else
         {
@@ -185,8 +235,7 @@ public partial class FormTramKiemSoat
             lblTrangThaiKhop.BackColor = Color.FromArgb(127, 29, 29);
             lblTrangThaiKhop.ForeColor = Color.FromArgb(252, 165, 165);
             lblTrangThaiKhop.Text = "🔴 CẢNH BÁO NGUY HIỂM: BIỂN SỐ CAMERA RA KHÁC PHIẾU!";
-            btnChoXeRa.Enabled = false;
-            btnChoXeRa.BackColor = Color.FromArgb(71, 85, 105);
+            VoHieuHoaNutChoXeRa();
 
             HienThongBaoHeThong($"🔴 CẢNH BÁO NGUY HIỂM: BIỂN SỐ CAMERA [{bienSoRa}] KHÁC PHIẾU GỬI [{bienSoGoc}]! VUI LÒNG KIỂM TRA LẠI!", LoaiThongBao.Loi);
         }
@@ -194,16 +243,24 @@ public partial class FormTramKiemSoat
 
     private async void btnChoXeRa_Click(object? sender, EventArgs e)
     {
+        if (_ketQuaTinhTienHienTai == null)
+        {
+            VoHieuHoaNutChoXeRa();
+            HienThongBaoRa("⚠️ Không có phiếu xe hợp lệ để cho ra!", false);
+            return;
+        }
+
         var maThe = txtMaTheNfcRa.Text.Trim();
         if (string.IsNullOrWhiteSpace(maThe))
         {
+            VoHieuHoaNutChoXeRa();
             HienThongBaoRa("Vui lòng áp thẻ NFC xe ra!", false);
             return;
         }
 
         try
         {
-            btnChoXeRa.Enabled = false;
+            VoHieuHoaNutChoXeRa();
 
             var ketQua = await _dbService.XuLyXeRa(new YeuCauXeRaDto
             {
@@ -226,22 +283,28 @@ public partial class FormTramKiemSoat
             lblSoTienThu.Text = "0 đ";
             lblSoTienThu.ForeColor = Color.FromArgb(251, 191, 36);
             lblChiTietThoiGian.Text = "Thời gian gửi: ---";
+
+            var ketQuaTinhTien = _ketQuaTinhTienHienTai;
             _ketQuaTinhTienHienTai = null;
+            VoHieuHoaNutChoXeRa();
 
             lblTrangThaiKhop.Text = "Đang chờ áp thẻ NFC để đối soát...";
             lblTrangThaiKhop.BackColor = Color.FromArgb(30, 41, 59);
             lblTrangThaiKhop.ForeColor = Color.FromArgb(148, 163, 184);
 
-            if (_phienDangDoiSoat != null)
+            DatAnhVaoMacDinhCho();
+
+            if (ketQuaTinhTien != null)
             {
                 ThemVaoDauLichSuRa(new LichSuXeRaModel
                 {
-                    BienSo = _phienDangDoiSoat.BienSo,
-                    LoaiXe = _phienDangDoiSoat.LoaiXe?.TenLoaiXe ?? "Xe máy",
-                    ThoiGianVao = _phienDangDoiSoat.ThoiGianVao.ToLocalTime().ToString("HH:mm:ss"),
+                    BienSo = ketQuaTinhTien.BienSo,
+                    LoaiXe = ketQuaTinhTien.TenLoaiXe ?? "Xe máy",
+                    ThoiGianVao = ketQuaTinhTien.ThoiGianVao.ToLocalTime().ToString("HH:mm:ss dd/MM"),
                     ThoiGianRa = DateTime.Now.ToString("HH:mm:ss dd/MM"),
-                    SoTien = (_ketQuaTinhTienHienTai?.SoTienPhaiThu ?? 0).ToString("N0") + " đ",
-                    MaThe = string.IsNullOrEmpty(_phienDangDoiSoat.TheNfcId) ? "---" : _phienDangDoiSoat.TheNfcId
+                    SoTien = ketQuaTinhTien.LaVeThang ? "0 đ (VÉ THÁNG)" : $"{ketQua?.SoTien:N0} đ",
+                    MaThe = maThe,
+                    AnhVao = ketQuaTinhTien.AnhVao
                 });
             }
             else
@@ -256,19 +319,76 @@ public partial class FormTramKiemSoat
         }
         finally
         {
-            btnChoXeRa.Enabled = true;
+            if (_ketQuaTinhTienHienTai == null)
+            {
+                VoHieuHoaNutChoXeRa();
+            }
+            else
+            {
+                btnChoXeRa.Enabled = true;
+            }
         }
+    }
+
+    /// <summary>
+    /// Vô hiệu hóa nút Xác nhận thu tiền & Cho xe ra khi chưa có phiếu gửi hoặc khi có lỗi
+    /// </summary>
+    private void VoHieuHoaNutChoXeRa()
+    {
+        btnChoXeRa.Enabled = false;
+        btnChoXeRa.BackColor = Color.FromArgb(51, 65, 85);
+        btnChoXeRa.ForeColor = Color.FromArgb(148, 163, 184);
+        btnChoXeRa.Cursor = Cursors.No;
+        btnChoXeRa.Text = "🔒 XÁC NHẬN CHO XE RA (Enter / F9)";
+    }
+
+    private void HienThongBaoRa(string thongBao, LoaiThongBao loai = LoaiThongBao.BinhThuong)
+    {
+        lblThongBaoRa.Visible = true;
+        lblThongBaoRa.Text = thongBao;
+
+        switch (loai)
+        {
+            case LoaiThongBao.ThanhCong:
+                lblThongBaoRa.BackColor = Color.FromArgb(6, 78, 59);
+                lblThongBaoRa.ForeColor = Color.FromArgb(52, 211, 153);
+                break;
+            case LoaiThongBao.CanhBao:
+                lblThongBaoRa.BackColor = Color.FromArgb(120, 53, 15);
+                lblThongBaoRa.ForeColor = Color.FromArgb(254, 240, 138);
+                break;
+            case LoaiThongBao.Loi:
+                lblThongBaoRa.BackColor = Color.FromArgb(127, 29, 29);
+                lblThongBaoRa.ForeColor = Color.FromArgb(254, 202, 202);
+                break;
+            default: // BinhThuong
+                lblThongBaoRa.BackColor = Color.FromArgb(30, 41, 59);
+                lblThongBaoRa.ForeColor = Color.FromArgb(148, 163, 184);
+                break;
+        }
+
+        // Hiển thị đồng thời lên dải thông báo hệ thống trên cùng
+        HienThongBaoHeThong(thongBao, loai);
     }
 
     private void HienThongBaoRa(string thongBao, bool thanhCong)
     {
-        lblThongBaoRa.Visible = true;
-        lblThongBaoRa.Text = thongBao;
-        lblThongBaoRa.BackColor = Color.FromArgb(thanhCong ? 6 : 127, thanhCong ? 78 : 29, thanhCong ? 59 : 29);
-        lblThongBaoRa.ForeColor = Color.FromArgb(thanhCong ? 52 : 252, thanhCong ? 211 : 165, thanhCong ? 153 : 165);
-
-        // Hiển thị đồng thời lên dải thông báo hệ thống trên cùng
-        HienThongBaoHeThong(thongBao, thanhCong ? LoaiThongBao.ThanhCong : LoaiThongBao.Loi);
+        if (thanhCong)
+        {
+            HienThongBaoRa(thongBao, LoaiThongBao.ThanhCong);
+        }
+        else if (thongBao.StartsWith("Trạng thái") || thongBao.StartsWith("ℹ️"))
+        {
+            HienThongBaoRa(thongBao, LoaiThongBao.BinhThuong);
+        }
+        else if (thongBao.StartsWith("⚠️") || thongBao.StartsWith("Vui lòng") || thongBao.StartsWith("⏳"))
+        {
+            HienThongBaoRa(thongBao, LoaiThongBao.CanhBao);
+        }
+        else
+        {
+            HienThongBaoRa(thongBao, LoaiThongBao.Loi);
+        }
     }
 
     private async Task TaiLichSuRa(bool lamMoi = false)
@@ -302,7 +422,8 @@ public partial class FormTramKiemSoat
                 ThoiGianVao = p.ThoiGianVao.ToLocalTime().ToString("HH:mm:ss"),
                 ThoiGianRa = p.ThoiGianRa?.ToLocalTime().ToString("HH:mm:ss dd/MM") ?? "---",
                 SoTien = p.SoTien.ToString("N0") + " đ",
-                MaThe = string.IsNullOrEmpty(p.TheNfcId) ? "---" : p.TheNfcId
+                MaThe = string.IsNullOrEmpty(p.TheNfcId) ? "---" : p.TheNfcId,
+                AnhVao = p.AnhVao
             }).ToList();
 
             this.Invoke(() =>
@@ -478,6 +599,109 @@ public partial class FormTramKiemSoat
         {
             HienThongBaoRa($"❌ Lỗi xử lý mất thẻ: {ex.Message}", false);
         }
+    }
+
+    /// <summary>
+    /// Đặt ảnh xe lúc vào về trạng thái chờ áp thẻ NFC mặc định
+    /// </summary>
+    public void DatAnhVaoMacDinhCho()
+    {
+        if (this.InvokeRequired)
+        {
+            this.BeginInvoke(new Action(DatAnhVaoMacDinhCho));
+            return;
+        }
+
+        lblBadgeAnhVao.Text = "📸 ẢNH CHỤP LÚC XE VÀO (ĐỐI SOÁT)";
+        lblBadgeAnhVao.ForeColor = Color.FromArgb(96, 165, 250);
+        picAnhXeVao.Image?.Dispose();
+        picAnhXeVao.Image = app_tram.Services.HinhAnhXeHelper.TaoAnhPlaceholder(
+            picAnhXeVao.Width > 0 ? picAnhXeVao.Width : 400,
+            picAnhXeVao.Height > 0 ? picAnhXeVao.Height : 200,
+            "CHƯA ÁP THẺ NFC\n(Vui lòng áp thẻ NFC để đối soát ảnh xe lúc vào)");
+    }
+
+    /// <summary>
+    /// Hiển thị ảnh chụp lúc xe vào lên PictureBox làn ra để bảo vệ đối soát trực quan
+    /// </summary>
+    public void HienThiAnhXeVaoDoiSoat(string? duongDanAnhVao, string bienSo, DateTime thoiGianVao)
+    {
+        if (this.InvokeRequired)
+        {
+            this.BeginInvoke(new Action(() => HienThiAnhXeVaoDoiSoat(duongDanAnhVao, bienSo, thoiGianVao)));
+            return;
+        }
+
+        var duongDanDayDu = app_tram.Services.HinhAnhXeHelper.LayDuongDanTuyetDoi(duongDanAnhVao);
+        if (!string.IsNullOrEmpty(duongDanDayDu) && System.IO.File.Exists(duongDanDayDu))
+        {
+            var img = app_tram.Services.HinhAnhXeHelper.TaiAnhKhongKhoaFile(duongDanDayDu);
+            if (img != null)
+            {
+                picAnhXeVao.Image?.Dispose();
+                picAnhXeVao.Image = img;
+                lblBadgeAnhVao.Text = $"📸 ẢNH LÚC VÀO • {thoiGianVao.ToLocalTime():HH:mm dd/MM} • [{bienSo}] (Nhấp đúp để phóng to)";
+                lblBadgeAnhVao.ForeColor = Color.FromArgb(52, 211, 153);
+                return;
+            }
+        }
+
+        // Nếu chưa có file ảnh lưu hoặc phiên gửi cũ
+        picAnhXeVao.Image?.Dispose();
+        string thongBao = string.IsNullOrEmpty(duongDanAnhVao)
+            ? $"LƯỢT GỬI CHƯA CÓ DỮ LIỆU ẢNH LÚC VÀO\n[{bienSo}]"
+            : $"KHÔNG TÌM THẤY FILE ẢNH\n[{bienSo}]";
+
+        picAnhXeVao.Image = app_tram.Services.HinhAnhXeHelper.TaoAnhPlaceholder(
+            picAnhXeVao.Width > 0 ? picAnhXeVao.Width : 400,
+            picAnhXeVao.Height > 0 ? picAnhXeVao.Height : 200,
+            thongBao);
+        lblBadgeAnhVao.Text = $"📸 ẢNH CHỤP LÚC XE VÀO: [Chưa có file ảnh]";
+        lblBadgeAnhVao.ForeColor = Color.FromArgb(248, 113, 113);
+    }
+
+    /// <summary>
+    /// Phóng to ảnh chụp lúc vào ra cửa sổ popup riêng để kiểm tra kỹ chi tiết xe / biển số
+    /// </summary>
+    private void XemAnhXeVaoPhongTo()
+    {
+        if (picAnhXeVao.Image == null) return;
+        try
+        {
+            using var formZoom = new Form
+            {
+                Text = "🔍 Xem Chi Tiết - Ảnh Chụp Phương Tiện Lúc Vào (Check-In)",
+                Size = new Size(960, 680),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Color.FromArgb(15, 23, 42),
+                MinimizeBox = false,
+                ShowIcon = false
+            };
+            var picBox = new PictureBox
+            {
+                Dock = DockStyle.Fill,
+                Image = (Image)picAnhXeVao.Image.Clone(),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Black
+            };
+            var btnDong = new Button
+            {
+                Text = "Đóng (ESC)",
+                Dock = DockStyle.Bottom,
+                Height = 40,
+                FlatStyle = FlatStyle.Flat,
+                BackColor = Color.FromArgb(30, 41, 59),
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10F, FontStyle.Bold)
+            };
+            btnDong.Click += (s, e) => formZoom.Close();
+            formZoom.KeyPreview = true;
+            formZoom.KeyDown += (s, e) => { if (e.KeyCode == Keys.Escape) formZoom.Close(); };
+            formZoom.Controls.Add(picBox);
+            formZoom.Controls.Add(btnDong);
+            formZoom.ShowDialog(this);
+        }
+        catch { }
     }
 
     #endregion

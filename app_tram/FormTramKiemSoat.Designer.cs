@@ -30,9 +30,15 @@ partial class FormTramKiemSoat
         lblThongBaoHeThong = new System.Windows.Forms.Label();
         tblKhuVucChinh = new System.Windows.Forms.TableLayoutPanel();
         pnlCameraContainer = new System.Windows.Forms.Panel();
+        tblCameraSplit = new System.Windows.Forms.TableLayoutPanel();
+        pnlCamLiveWrapper = new System.Windows.Forms.Panel();
         picCamera = new System.Windows.Forms.PictureBox();
         pnlCameraHeader = new System.Windows.Forms.Panel();
         lblLiveBadge = new System.Windows.Forms.Label();
+        pnlAnhVaoWrapper = new System.Windows.Forms.Panel();
+        picAnhXeVao = new System.Windows.Forms.PictureBox();
+        pnlAnhVaoHeader = new System.Windows.Forms.Panel();
+        lblBadgeAnhVao = new System.Windows.Forms.Label();
         pnlRightContainer = new System.Windows.Forms.Panel();
         pnlThaoTacVao = new System.Windows.Forms.Panel();
         dgvLichSuVao = new System.Windows.Forms.DataGridView();
@@ -40,8 +46,10 @@ partial class FormTramKiemSoat
         lblThongBaoVao = new System.Windows.Forms.Label();
         txtMaTheNfcVao = new app_tram.Controls.NoFocusTextBox();
         lblNhanTheNfcVao = new System.Windows.Forms.Label();
+        pnlKhungBienSoVao = new System.Windows.Forms.Panel();
         txtBienSoVao = new app_tram.Controls.NoFocusTextBox();
         btnChupBienSoVao = new System.Windows.Forms.Button();
+        btnXeKhongBienSoVao = new System.Windows.Forms.Button();
         lblNhanBienSoVao = new System.Windows.Forms.Label();
         pnlLoaiXe = new System.Windows.Forms.Panel();
         radXeDap = new System.Windows.Forms.RadioButton();
@@ -76,8 +84,13 @@ partial class FormTramKiemSoat
         pnlThongBaoHeThong.SuspendLayout();
         tblKhuVucChinh.SuspendLayout();
         pnlCameraContainer.SuspendLayout();
+        tblCameraSplit.SuspendLayout();
+        pnlCamLiveWrapper.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)picCamera).BeginInit();
         pnlCameraHeader.SuspendLayout();
+        pnlAnhVaoWrapper.SuspendLayout();
+        ((System.ComponentModel.ISupportInitialize)picAnhXeVao).BeginInit();
+        pnlAnhVaoHeader.SuspendLayout();
         pnlRightContainer.SuspendLayout();
         pnlThaoTacVao.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvLichSuVao).BeginInit();
@@ -86,6 +99,7 @@ partial class FormTramKiemSoat
         ((System.ComponentModel.ISupportInitialize)dgvLichSuRa).BeginInit();
         pnlKhungTienPhi.SuspendLayout();
         pnlKhungDoiSoat.SuspendLayout();
+        pnlKhungBienSoVao.SuspendLayout();
         SuspendLayout();
         // 
         // pnlTieuDe
@@ -227,8 +241,8 @@ partial class FormTramKiemSoat
         // tblKhuVucChinh
         // 
         tblKhuVucChinh.ColumnCount = 2;
-        tblKhuVucChinh.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 55F));
-        tblKhuVucChinh.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 45F));
+        tblKhuVucChinh.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
+        tblKhuVucChinh.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 50F));
         tblKhuVucChinh.Controls.Add(pnlCameraContainer, 0, 0);
         tblKhuVucChinh.Controls.Add(pnlRightContainer, 1, 0);
         tblKhuVucChinh.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -244,23 +258,52 @@ partial class FormTramKiemSoat
         // 
         pnlCameraContainer.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
         pnlCameraContainer.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        pnlCameraContainer.Controls.Add(picCamera);
-        pnlCameraContainer.Controls.Add(pnlCameraHeader);
+        pnlCameraContainer.Controls.Add(tblCameraSplit);
+        pnlCameraContainer.Controls.Add(pnlKhungDoiSoat);
+        pnlCameraContainer.Controls.Add(pnlKhungBienSoVao);
         pnlCameraContainer.Dock = System.Windows.Forms.DockStyle.Fill;
         pnlCameraContainer.Location = new System.Drawing.Point(13, 13);
         pnlCameraContainer.Name = "pnlCameraContainer";
-        pnlCameraContainer.Padding = new System.Windows.Forms.Padding(12);
+        pnlCameraContainer.Padding = new System.Windows.Forms.Padding(6);
         pnlCameraContainer.Size = new System.Drawing.Size(678, 578);
         pnlCameraContainer.TabIndex = 0;
         // 
+        // tblCameraSplit
+        // 
+        tblCameraSplit.ColumnCount = 1;
+        tblCameraSplit.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+        tblCameraSplit.Controls.Add(pnlCamLiveWrapper, 0, 0);
+        tblCameraSplit.Controls.Add(pnlAnhVaoWrapper, 0, 1);
+        tblCameraSplit.Dock = System.Windows.Forms.DockStyle.Fill;
+        tblCameraSplit.Location = new System.Drawing.Point(6, 6);
+        tblCameraSplit.Name = "tblCameraSplit";
+        tblCameraSplit.RowCount = 2;
+        tblCameraSplit.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+        tblCameraSplit.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 50F));
+        tblCameraSplit.Size = new System.Drawing.Size(664, 564);
+        tblCameraSplit.TabIndex = 0;
+        // 
+        // pnlCamLiveWrapper
+        // 
+        pnlCamLiveWrapper.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        pnlCamLiveWrapper.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        pnlCamLiveWrapper.Controls.Add(picCamera);
+        pnlCamLiveWrapper.Controls.Add(pnlCameraHeader);
+        pnlCamLiveWrapper.Dock = System.Windows.Forms.DockStyle.Fill;
+        pnlCamLiveWrapper.Margin = new System.Windows.Forms.Padding(2);
+        pnlCamLiveWrapper.Padding = new System.Windows.Forms.Padding(6);
+        pnlCamLiveWrapper.Name = "pnlCamLiveWrapper";
+        pnlCamLiveWrapper.Size = new System.Drawing.Size(660, 278);
+        pnlCamLiveWrapper.TabIndex = 0;
+        // 
         // picCamera
         // 
-        picCamera.BackColor = System.Drawing.Color.Black;
-        picCamera.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        picCamera.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        picCamera.BorderStyle = System.Windows.Forms.BorderStyle.None;
         picCamera.Dock = System.Windows.Forms.DockStyle.Fill;
-        picCamera.Location = new System.Drawing.Point(12, 48);
+        picCamera.Location = new System.Drawing.Point(6, 42);
         picCamera.Name = "picCamera";
-        picCamera.Size = new System.Drawing.Size(652, 516);
+        picCamera.Size = new System.Drawing.Size(646, 228);
         picCamera.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
         picCamera.TabIndex = 1;
         picCamera.TabStop = false;
@@ -269,9 +312,9 @@ partial class FormTramKiemSoat
         // 
         pnlCameraHeader.Controls.Add(lblLiveBadge);
         pnlCameraHeader.Dock = System.Windows.Forms.DockStyle.Top;
-        pnlCameraHeader.Location = new System.Drawing.Point(12, 12);
+        pnlCameraHeader.Location = new System.Drawing.Point(6, 6);
         pnlCameraHeader.Name = "pnlCameraHeader";
-        pnlCameraHeader.Size = new System.Drawing.Size(652, 36);
+        pnlCameraHeader.Size = new System.Drawing.Size(646, 36);
         pnlCameraHeader.TabIndex = 0;
         // 
         // lblLiveBadge
@@ -286,6 +329,55 @@ partial class FormTramKiemSoat
         lblLiveBadge.Size = new System.Drawing.Size(134, 19);
         lblLiveBadge.TabIndex = 0;
         lblLiveBadge.Text = "● LIVE • Camera Làn";
+        // 
+        // pnlAnhVaoWrapper
+        // 
+        pnlAnhVaoWrapper.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        pnlAnhVaoWrapper.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        pnlAnhVaoWrapper.Controls.Add(picAnhXeVao);
+        pnlAnhVaoWrapper.Controls.Add(pnlAnhVaoHeader);
+        pnlAnhVaoWrapper.Dock = System.Windows.Forms.DockStyle.Fill;
+        pnlAnhVaoWrapper.Margin = new System.Windows.Forms.Padding(2);
+        pnlAnhVaoWrapper.Padding = new System.Windows.Forms.Padding(6);
+        pnlAnhVaoWrapper.Name = "pnlAnhVaoWrapper";
+        pnlAnhVaoWrapper.Size = new System.Drawing.Size(660, 278);
+        pnlAnhVaoWrapper.TabIndex = 1;
+        pnlAnhVaoWrapper.Visible = false;
+        // 
+        // picAnhXeVao
+        // 
+        picAnhXeVao.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        picAnhXeVao.BorderStyle = System.Windows.Forms.BorderStyle.None;
+        picAnhXeVao.Cursor = System.Windows.Forms.Cursors.Hand;
+        picAnhXeVao.Dock = System.Windows.Forms.DockStyle.Fill;
+        picAnhXeVao.Location = new System.Drawing.Point(6, 42);
+        picAnhXeVao.Name = "picAnhXeVao";
+        picAnhXeVao.Size = new System.Drawing.Size(646, 228);
+        picAnhXeVao.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+        picAnhXeVao.TabIndex = 1;
+        picAnhXeVao.TabStop = false;
+        // 
+        // pnlAnhVaoHeader
+        // 
+        pnlAnhVaoHeader.Controls.Add(lblBadgeAnhVao);
+        pnlAnhVaoHeader.Dock = System.Windows.Forms.DockStyle.Top;
+        pnlAnhVaoHeader.Location = new System.Drawing.Point(6, 6);
+        pnlAnhVaoHeader.Name = "pnlAnhVaoHeader";
+        pnlAnhVaoHeader.Size = new System.Drawing.Size(646, 36);
+        pnlAnhVaoHeader.TabIndex = 0;
+        // 
+        // lblBadgeAnhVao
+        // 
+        lblBadgeAnhVao.AutoSize = true;
+        lblBadgeAnhVao.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+        lblBadgeAnhVao.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        lblBadgeAnhVao.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        lblBadgeAnhVao.ForeColor = System.Drawing.Color.FromArgb(96, 165, 250);
+        lblBadgeAnhVao.Location = new System.Drawing.Point(3, 8);
+        lblBadgeAnhVao.Name = "lblBadgeAnhVao";
+        lblBadgeAnhVao.Size = new System.Drawing.Size(235, 19);
+        lblBadgeAnhVao.TabIndex = 0;
+        lblBadgeAnhVao.Text = "📸 ẢNH CHỤP LÚC XE VÀO (ĐỐI SOÁT)";
         // 
         // pnlRightContainer
         // 
@@ -306,9 +398,6 @@ partial class FormTramKiemSoat
         pnlThaoTacVao.Controls.Add(lblThongBaoVao);
         pnlThaoTacVao.Controls.Add(txtMaTheNfcVao);
         pnlThaoTacVao.Controls.Add(lblNhanTheNfcVao);
-        pnlThaoTacVao.Controls.Add(btnChupBienSoVao);
-        pnlThaoTacVao.Controls.Add(txtBienSoVao);
-        pnlThaoTacVao.Controls.Add(lblNhanBienSoVao);
         pnlThaoTacVao.Controls.Add(pnlLoaiXe);
         pnlThaoTacVao.Controls.Add(lblNhanLoaiXe);
         pnlThaoTacVao.Controls.Add(lblTieuDeVao);
@@ -345,12 +434,12 @@ partial class FormTramKiemSoat
         dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
         dgvLichSuVao.DefaultCellStyle = dataGridViewCellStyle2;
         dgvLichSuVao.EnableHeadersVisualStyles = false;
-        dgvLichSuVao.Location = new System.Drawing.Point(14, 376);
+        dgvLichSuVao.Location = new System.Drawing.Point(14, 280);
         dgvLichSuVao.Name = "dgvLichSuVao";
         dgvLichSuVao.ReadOnly = true;
         dgvLichSuVao.RowHeadersVisible = false;
         dgvLichSuVao.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-        dgvLichSuVao.Size = new System.Drawing.Size(524, 188);
+        dgvLichSuVao.Size = new System.Drawing.Size(524, 284);
         dgvLichSuVao.TabIndex = 11;
         // 
         // lblTieuDeLichSuVao
@@ -358,7 +447,7 @@ partial class FormTramKiemSoat
         lblTieuDeLichSuVao.AutoSize = true;
         lblTieuDeLichSuVao.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
         lblTieuDeLichSuVao.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblTieuDeLichSuVao.Location = new System.Drawing.Point(14, 355);
+        lblTieuDeLichSuVao.Location = new System.Drawing.Point(14, 258);
         lblTieuDeLichSuVao.Name = "lblTieuDeLichSuVao";
         lblTieuDeLichSuVao.Size = new System.Drawing.Size(185, 15);
         lblTieuDeLichSuVao.TabIndex = 10;
@@ -370,7 +459,7 @@ partial class FormTramKiemSoat
         lblThongBaoVao.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         lblThongBaoVao.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         lblThongBaoVao.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblThongBaoVao.Location = new System.Drawing.Point(14, 305);
+        lblThongBaoVao.Location = new System.Drawing.Point(14, 212);
         lblThongBaoVao.Name = "lblThongBaoVao";
         lblThongBaoVao.Size = new System.Drawing.Size(524, 38);
         lblThongBaoVao.TabIndex = 9;
@@ -384,9 +473,9 @@ partial class FormTramKiemSoat
         txtMaTheNfcVao.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         txtMaTheNfcVao.Font = new System.Drawing.Font("Segoe UI", 13F, System.Drawing.FontStyle.Bold);
         txtMaTheNfcVao.ForeColor = System.Drawing.Color.FromArgb(52, 211, 153);
-        txtMaTheNfcVao.Location = new System.Drawing.Point(14, 260);
+        txtMaTheNfcVao.Location = new System.Drawing.Point(14, 168);
         txtMaTheNfcVao.Name = "txtMaTheNfcVao";
-        txtMaTheNfcVao.PlaceholderText = "Đang chờ quẹt thẻ NFC";
+        txtMaTheNfcVao.PlaceholderText = "Đang chờ quẹt thẻ NFC...";
         txtMaTheNfcVao.ReadOnly = true;
         txtMaTheNfcVao.Size = new System.Drawing.Size(524, 31);
         txtMaTheNfcVao.TabIndex = 6;
@@ -397,57 +486,87 @@ partial class FormTramKiemSoat
         lblNhanTheNfcVao.AutoSize = true;
         lblNhanTheNfcVao.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
         lblNhanTheNfcVao.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
-        lblNhanTheNfcVao.Location = new System.Drawing.Point(14, 238);
+        lblNhanTheNfcVao.Location = new System.Drawing.Point(14, 146);
         lblNhanTheNfcVao.Name = "lblNhanTheNfcVao";
         lblNhanTheNfcVao.Size = new System.Drawing.Size(315, 19);
         lblNhanTheNfcVao.TabIndex = 5;
         lblNhanTheNfcVao.Text = "Mã thẻ NFC (Tự động nhận diện từ đầu đọc USB):";
         // 
+        // pnlKhungBienSoVao
+        // 
+        pnlKhungBienSoVao.BackColor = System.Drawing.Color.FromArgb(24, 33, 56);
+        pnlKhungBienSoVao.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        pnlKhungBienSoVao.Controls.Add(lblNhanBienSoVao);
+        pnlKhungBienSoVao.Controls.Add(txtBienSoVao);
+        pnlKhungBienSoVao.Controls.Add(btnChupBienSoVao);
+        pnlKhungBienSoVao.Controls.Add(btnXeKhongBienSoVao);
+        pnlKhungBienSoVao.Dock = System.Windows.Forms.DockStyle.Bottom;
+        pnlKhungBienSoVao.Location = new System.Drawing.Point(6, 484);
+        pnlKhungBienSoVao.Name = "pnlKhungBienSoVao";
+        pnlKhungBienSoVao.Padding = new System.Windows.Forms.Padding(8);
+        pnlKhungBienSoVao.Size = new System.Drawing.Size(664, 88);
+        pnlKhungBienSoVao.TabIndex = 2;
+        // 
+        // lblNhanBienSoVao
+        // 
+        lblNhanBienSoVao.AutoSize = true;
+        lblNhanBienSoVao.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        lblNhanBienSoVao.ForeColor = System.Drawing.Color.FromArgb(56, 189, 248);
+        lblNhanBienSoVao.Location = new System.Drawing.Point(12, 6);
+        lblNhanBienSoVao.Name = "lblNhanBienSoVao";
+        lblNhanBienSoVao.Size = new System.Drawing.Size(320, 17);
+        lblNhanBienSoVao.TabIndex = 0;
+        lblNhanBienSoVao.Text = "📸 BIỂN SỐ XE VÀO (AI TỰ ĐỘNG NHẬN DIỆN):";
+        // 
         // txtBienSoVao
         // 
-        txtBienSoVao.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-        txtBienSoVao.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+        txtBienSoVao.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
         txtBienSoVao.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         txtBienSoVao.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
-        txtBienSoVao.Font = new System.Drawing.Font("Segoe UI", 14F, System.Drawing.FontStyle.Bold);
+        txtBienSoVao.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
         txtBienSoVao.ForeColor = System.Drawing.Color.FromArgb(56, 189, 248);
-        txtBienSoVao.Location = new System.Drawing.Point(14, 182);
+        txtBienSoVao.Location = new System.Drawing.Point(12, 28);
         txtBienSoVao.Name = "txtBienSoVao";
-        txtBienSoVao.PlaceholderText = "Ấn Enter hoặc nút Chụp để nhận diện...";
+        txtBienSoVao.PlaceholderText = "Ấn Chụp hoặc Space...";
         txtBienSoVao.ReadOnly = true;
-        txtBienSoVao.Size = new System.Drawing.Size(375, 32);
-        txtBienSoVao.TabIndex = 0;
+        txtBienSoVao.Size = new System.Drawing.Size(320, 43);
+        txtBienSoVao.TabIndex = 1;
         txtBienSoVao.TabStop = false;
+        txtBienSoVao.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
         txtBienSoVao.KeyDown += txtBienSoVao_KeyDown;
         // 
         // btnChupBienSoVao
         // 
-        btnChupBienSoVao.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right;
         btnChupBienSoVao.BackColor = System.Drawing.Color.FromArgb(14, 116, 144);
         btnChupBienSoVao.Cursor = System.Windows.Forms.Cursors.Hand;
         btnChupBienSoVao.FlatAppearance.BorderSize = 0;
         btnChupBienSoVao.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-        btnChupBienSoVao.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnChupBienSoVao.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
         btnChupBienSoVao.ForeColor = System.Drawing.Color.White;
-        btnChupBienSoVao.Location = new System.Drawing.Point(395, 181);
+        btnChupBienSoVao.Location = new System.Drawing.Point(344, 28);
         btnChupBienSoVao.Name = "btnChupBienSoVao";
-        btnChupBienSoVao.Size = new System.Drawing.Size(143, 34);
-        btnChupBienSoVao.TabIndex = 5;
+        btnChupBienSoVao.Size = new System.Drawing.Size(155, 43);
+        btnChupBienSoVao.TabIndex = 2;
         btnChupBienSoVao.TabStop = false;
         btnChupBienSoVao.Text = "📸 Chụp (Space)";
         btnChupBienSoVao.UseVisualStyleBackColor = false;
         btnChupBienSoVao.Click += btnChupBienSoVao_Click;
         // 
-        // lblNhanBienSoVao
+        // btnXeKhongBienSoVao
         // 
-        lblNhanBienSoVao.AutoSize = true;
-        lblNhanBienSoVao.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
-        lblNhanBienSoVao.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
-        lblNhanBienSoVao.Location = new System.Drawing.Point(14, 159);
-        lblNhanBienSoVao.Name = "lblNhanBienSoVao";
-        lblNhanBienSoVao.Size = new System.Drawing.Size(335, 19);
-        lblNhanBienSoVao.TabIndex = 3;
-        lblNhanBienSoVao.Text = "Biển số xe vào (AI tự động nhận diện từ camera):";
+        btnXeKhongBienSoVao.BackColor = System.Drawing.Color.FromArgb(51, 65, 85);
+        btnXeKhongBienSoVao.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnXeKhongBienSoVao.FlatAppearance.BorderSize = 0;
+        btnXeKhongBienSoVao.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnXeKhongBienSoVao.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnXeKhongBienSoVao.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
+        btnXeKhongBienSoVao.Location = new System.Drawing.Point(508, 28);
+        btnXeKhongBienSoVao.Name = "btnXeKhongBienSoVao";
+        btnXeKhongBienSoVao.Size = new System.Drawing.Size(145, 43);
+        btnXeKhongBienSoVao.TabIndex = 3;
+        btnXeKhongBienSoVao.TabStop = false;
+        btnXeKhongBienSoVao.Text = "🚲 Không biển (F4)";
+        btnXeKhongBienSoVao.UseVisualStyleBackColor = false;
         // 
         // pnlLoaiXe
         // 
@@ -531,7 +650,6 @@ partial class FormTramKiemSoat
         pnlThaoTacRa.Controls.Add(lblThongBaoRa);
         pnlThaoTacRa.Controls.Add(btnChoXeRa);
         pnlThaoTacRa.Controls.Add(pnlKhungTienPhi);
-        pnlThaoTacRa.Controls.Add(pnlKhungDoiSoat);
         pnlThaoTacRa.Controls.Add(txtMaTheNfcRa);
         pnlThaoTacRa.Controls.Add(lblNhanTheNfcRa);
         pnlThaoTacRa.Controls.Add(lblTieuDeRa);
@@ -555,12 +673,12 @@ partial class FormTramKiemSoat
         dgvLichSuRa.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         dgvLichSuRa.DefaultCellStyle = dataGridViewCellStyle2;
         dgvLichSuRa.EnableHeadersVisualStyles = false;
-        dgvLichSuRa.Location = new System.Drawing.Point(14, 465);
+        dgvLichSuRa.Location = new System.Drawing.Point(14, 345);
         dgvLichSuRa.Name = "dgvLichSuRa";
         dgvLichSuRa.ReadOnly = true;
         dgvLichSuRa.RowHeadersVisible = false;
         dgvLichSuRa.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-        dgvLichSuRa.Size = new System.Drawing.Size(524, 99);
+        dgvLichSuRa.Size = new System.Drawing.Size(524, 219);
         dgvLichSuRa.TabIndex = 9;
         // 
         // lblTieuDeLichSuRa
@@ -568,7 +686,7 @@ partial class FormTramKiemSoat
         lblTieuDeLichSuRa.AutoSize = true;
         lblTieuDeLichSuRa.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
         lblTieuDeLichSuRa.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblTieuDeLichSuRa.Location = new System.Drawing.Point(14, 444);
+        lblTieuDeLichSuRa.Location = new System.Drawing.Point(14, 320);
         lblTieuDeLichSuRa.Name = "lblTieuDeLichSuRa";
         lblTieuDeLichSuRa.Size = new System.Drawing.Size(176, 15);
         lblTieuDeLichSuRa.TabIndex = 8;
@@ -579,9 +697,9 @@ partial class FormTramKiemSoat
         lblThongBaoRa.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
         lblThongBaoRa.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         lblThongBaoRa.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblThongBaoRa.Location = new System.Drawing.Point(14, 415);
+        lblThongBaoRa.Location = new System.Drawing.Point(14, 276);
         lblThongBaoRa.Name = "lblThongBaoRa";
-        lblThongBaoRa.Size = new System.Drawing.Size(524, 25);
+        lblThongBaoRa.Size = new System.Drawing.Size(524, 32);
         lblThongBaoRa.TabIndex = 7;
         lblThongBaoRa.Text = "Trạng thái: Sẵn sàng kiểm soát xe ra";
         lblThongBaoRa.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -589,15 +707,16 @@ partial class FormTramKiemSoat
         // btnChoXeRa
         // 
         btnChoXeRa.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
-        btnChoXeRa.BackColor = System.Drawing.Color.FromArgb(5, 150, 105);
-        btnChoXeRa.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnChoXeRa.BackColor = System.Drawing.Color.FromArgb(51, 65, 85);
+        btnChoXeRa.Cursor = System.Windows.Forms.Cursors.No;
+        btnChoXeRa.Enabled = false;
         btnChoXeRa.FlatAppearance.BorderSize = 0;
         btnChoXeRa.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnChoXeRa.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
-        btnChoXeRa.ForeColor = System.Drawing.Color.White;
-        btnChoXeRa.Location = new System.Drawing.Point(14, 355);
+        btnChoXeRa.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
+        btnChoXeRa.Location = new System.Drawing.Point(14, 218);
         btnChoXeRa.Name = "btnChoXeRa";
-        btnChoXeRa.Size = new System.Drawing.Size(524, 52);
+        btnChoXeRa.Size = new System.Drawing.Size(524, 50);
         btnChoXeRa.TabIndex = 6;
         btnChoXeRa.TabStop = false;
         btnChoXeRa.Text = "💰 XÁC NHẬN THU TIỀN && CHO XE RA (Enter / F9)";
@@ -612,7 +731,7 @@ partial class FormTramKiemSoat
         pnlKhungTienPhi.Controls.Add(lblSoTienThu);
         pnlKhungTienPhi.Controls.Add(lblChiTietThoiGian);
         pnlKhungTienPhi.Controls.Add(lblNhanTienThu);
-        pnlKhungTienPhi.Location = new System.Drawing.Point(14, 250);
+        pnlKhungTienPhi.Location = new System.Drawing.Point(14, 114);
         pnlKhungTienPhi.Name = "pnlKhungTienPhi";
         pnlKhungTienPhi.Padding = new System.Windows.Forms.Padding(10);
         pnlKhungTienPhi.Size = new System.Drawing.Size(524, 95);
@@ -653,7 +772,6 @@ partial class FormTramKiemSoat
         // 
         // pnlKhungDoiSoat
         // 
-        pnlKhungDoiSoat.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
         pnlKhungDoiSoat.BackColor = System.Drawing.Color.FromArgb(24, 33, 56);
         pnlKhungDoiSoat.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
         pnlKhungDoiSoat.Controls.Add(lblTrangThaiKhop);
@@ -664,21 +782,23 @@ partial class FormTramKiemSoat
         pnlKhungDoiSoat.Controls.Add(lblGioVaoDoiSoat);
         pnlKhungDoiSoat.Controls.Add(lblBienSoDoiSoat);
         pnlKhungDoiSoat.Controls.Add(lblTieuDeBienSoGoc);
-        pnlKhungDoiSoat.Location = new System.Drawing.Point(14, 115);
+        pnlKhungDoiSoat.Dock = System.Windows.Forms.DockStyle.Bottom;
+        pnlKhungDoiSoat.Location = new System.Drawing.Point(6, 424);
         pnlKhungDoiSoat.Name = "pnlKhungDoiSoat";
         pnlKhungDoiSoat.Padding = new System.Windows.Forms.Padding(8);
-        pnlKhungDoiSoat.Size = new System.Drawing.Size(524, 125);
-        pnlKhungDoiSoat.TabIndex = 4;
+        pnlKhungDoiSoat.Size = new System.Drawing.Size(664, 148);
+        pnlKhungDoiSoat.TabIndex = 1;
+        pnlKhungDoiSoat.Visible = false;
         // 
         // lblTrangThaiKhop
         // 
         lblTrangThaiKhop.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
         lblTrangThaiKhop.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        lblTrangThaiKhop.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        lblTrangThaiKhop.Font = new System.Drawing.Font("Segoe UI", 11F, System.Drawing.FontStyle.Bold);
         lblTrangThaiKhop.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblTrangThaiKhop.Location = new System.Drawing.Point(10, 85);
+        lblTrangThaiKhop.Location = new System.Drawing.Point(10, 102);
         lblTrangThaiKhop.Name = "lblTrangThaiKhop";
-        lblTrangThaiKhop.Size = new System.Drawing.Size(500, 28);
+        lblTrangThaiKhop.Size = new System.Drawing.Size(500, 36);
         lblTrangThaiKhop.TabIndex = 7;
         lblTrangThaiKhop.Text = "⏳ Chờ quẹt thẻ để đối soát...";
         lblTrangThaiKhop.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -705,7 +825,7 @@ partial class FormTramKiemSoat
         lblGioRaDoiSoat.AutoSize = true;
         lblGioRaDoiSoat.Font = new System.Drawing.Font("Segoe UI", 8.5F);
         lblGioRaDoiSoat.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblGioRaDoiSoat.Location = new System.Drawing.Point(270, 62);
+        lblGioRaDoiSoat.Location = new System.Drawing.Point(270, 78);
         lblGioRaDoiSoat.Name = "lblGioRaDoiSoat";
         lblGioRaDoiSoat.Size = new System.Drawing.Size(85, 15);
         lblGioRaDoiSoat.TabIndex = 5;
@@ -715,15 +835,16 @@ partial class FormTramKiemSoat
         // 
         txtBienSoRaDoiSoat.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
         txtBienSoRaDoiSoat.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-        txtBienSoRaDoiSoat.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
+        txtBienSoRaDoiSoat.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
         txtBienSoRaDoiSoat.ForeColor = System.Drawing.Color.FromArgb(251, 191, 36);
         txtBienSoRaDoiSoat.Location = new System.Drawing.Point(270, 30);
         txtBienSoRaDoiSoat.Name = "txtBienSoRaDoiSoat";
         txtBienSoRaDoiSoat.ReadOnly = true;
         txtBienSoRaDoiSoat.TabStop = false;
-        txtBienSoRaDoiSoat.Size = new System.Drawing.Size(240, 29);
+        txtBienSoRaDoiSoat.Size = new System.Drawing.Size(240, 43);
         txtBienSoRaDoiSoat.TabIndex = 4;
         txtBienSoRaDoiSoat.Text = "---";
+        txtBienSoRaDoiSoat.TextAlign = System.Windows.Forms.HorizontalAlignment.Center;
         // 
         // lblTieuDeCameraRa
         // 
@@ -741,7 +862,7 @@ partial class FormTramKiemSoat
         lblGioVaoDoiSoat.AutoSize = true;
         lblGioVaoDoiSoat.Font = new System.Drawing.Font("Segoe UI", 8.5F);
         lblGioVaoDoiSoat.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblGioVaoDoiSoat.Location = new System.Drawing.Point(10, 62);
+        lblGioVaoDoiSoat.Location = new System.Drawing.Point(10, 78);
         lblGioVaoDoiSoat.Name = "lblGioVaoDoiSoat";
         lblGioVaoDoiSoat.Size = new System.Drawing.Size(68, 15);
         lblGioVaoDoiSoat.TabIndex = 2;
@@ -749,13 +870,16 @@ partial class FormTramKiemSoat
         // 
         // lblBienSoDoiSoat
         // 
-        lblBienSoDoiSoat.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
+        lblBienSoDoiSoat.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        lblBienSoDoiSoat.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        lblBienSoDoiSoat.Font = new System.Drawing.Font("Segoe UI", 20F, System.Drawing.FontStyle.Bold);
         lblBienSoDoiSoat.ForeColor = System.Drawing.Color.FromArgb(56, 189, 248);
         lblBienSoDoiSoat.Location = new System.Drawing.Point(10, 30);
         lblBienSoDoiSoat.Name = "lblBienSoDoiSoat";
-        lblBienSoDoiSoat.Size = new System.Drawing.Size(240, 28);
+        lblBienSoDoiSoat.Size = new System.Drawing.Size(240, 44);
         lblBienSoDoiSoat.TabIndex = 1;
         lblBienSoDoiSoat.Text = "---";
+        lblBienSoDoiSoat.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
         // 
         // lblTieuDeBienSoGoc
         // 
@@ -836,9 +960,15 @@ partial class FormTramKiemSoat
         pnlThongBaoHeThong.ResumeLayout(false);
         tblKhuVucChinh.ResumeLayout(false);
         pnlCameraContainer.ResumeLayout(false);
+        tblCameraSplit.ResumeLayout(false);
+        pnlCamLiveWrapper.ResumeLayout(false);
         ((System.ComponentModel.ISupportInitialize)picCamera).EndInit();
         pnlCameraHeader.ResumeLayout(false);
         pnlCameraHeader.PerformLayout();
+        pnlAnhVaoWrapper.ResumeLayout(false);
+        ((System.ComponentModel.ISupportInitialize)picAnhXeVao).EndInit();
+        pnlAnhVaoHeader.ResumeLayout(false);
+        pnlAnhVaoHeader.PerformLayout();
         pnlRightContainer.ResumeLayout(false);
         pnlThaoTacVao.ResumeLayout(false);
         pnlThaoTacVao.PerformLayout();
@@ -852,6 +982,8 @@ partial class FormTramKiemSoat
         pnlKhungTienPhi.PerformLayout();
         pnlKhungDoiSoat.ResumeLayout(false);
         pnlKhungDoiSoat.PerformLayout();
+        pnlKhungBienSoVao.ResumeLayout(false);
+        pnlKhungBienSoVao.PerformLayout();
         ResumeLayout(false);
     }
 
@@ -867,6 +999,12 @@ partial class FormTramKiemSoat
     private System.Windows.Forms.Label lblDongHo;
     private System.Windows.Forms.TableLayoutPanel tblKhuVucChinh;
     private System.Windows.Forms.Panel pnlCameraContainer;
+    private System.Windows.Forms.TableLayoutPanel tblCameraSplit;
+    private System.Windows.Forms.Panel pnlCamLiveWrapper;
+    private System.Windows.Forms.Panel pnlAnhVaoWrapper;
+    private System.Windows.Forms.Panel pnlAnhVaoHeader;
+    private System.Windows.Forms.Label lblBadgeAnhVao;
+    private System.Windows.Forms.PictureBox picAnhXeVao;
     private System.Windows.Forms.Panel pnlCameraHeader;
     private System.Windows.Forms.Label lblLiveBadge;
     private System.Windows.Forms.PictureBox picCamera;
@@ -879,8 +1017,10 @@ partial class FormTramKiemSoat
     private System.Windows.Forms.RadioButton radOTo;
     private System.Windows.Forms.RadioButton radXeDap;
     private System.Windows.Forms.Label lblNhanBienSoVao;
+    private System.Windows.Forms.Panel pnlKhungBienSoVao;
     private app_tram.Controls.NoFocusTextBox txtBienSoVao;
     private System.Windows.Forms.Button btnChupBienSoVao;
+    private System.Windows.Forms.Button btnXeKhongBienSoVao;
     private System.Windows.Forms.Label lblNhanTheNfcVao;
     private app_tram.Controls.NoFocusTextBox txtMaTheNfcVao;
     private System.Windows.Forms.Label lblThongBaoVao;

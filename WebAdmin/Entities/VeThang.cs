@@ -18,9 +18,37 @@ public class VeThang
     public string TheNfcId { get; set; } = string.Empty; // Mã thẻ NFC gắn với vé tháng
 
     [Required]
-    [MaxLength(20)]
+    [MaxLength(150)]
     [Column("bien_so_xe")]
-    public string BienSoXe { get; set; } = string.Empty; // Biển số xe đăng ký vé tháng
+    public string BienSoXe { get; set; } = string.Empty; // Biển số xe đăng ký vé tháng (hỗ trợ 1 hoặc nhiều biển số, phân tách bằng dấu phẩy)
+
+    /// <summary>
+    /// Danh sách các biển số xe được gán cho vé tháng này (hỗ trợ nhập 1 hoặc nhiều biển số phân tách bằng dấu phẩy, chấm phẩy, gạch chéo)
+    /// </summary>
+    [NotMapped]
+    public List<string> DanhSachBienSoXe
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(BienSoXe)) return [];
+            return BienSoXe
+                .Split(new[] { ',', ';', '/', '\n', '\r' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .ToList();
+        }
+    }
+
+    /// <summary>
+    /// Kiểm tra một biển số xe thực tế có nằm trong danh sách biển số đã đăng ký của vé tháng này hay không
+    /// </summary>
+    public bool KhopBienSo(string? bienSoKiemTra)
+    {
+        if (string.IsNullOrWhiteSpace(bienSoKiemTra) || string.IsNullOrWhiteSpace(BienSoXe))
+            return false;
+
+        var bsClean = bienSoKiemTra.Trim().ToUpper().Replace(".", "").Replace("-", "").Replace(" ", "");
+        return DanhSachBienSoXe.Any(b =>
+            b.Trim().ToUpper().Replace(".", "").Replace("-", "").Replace(" ", "") == bsClean);
+    }
 
     [Required]
     [MaxLength(100)]

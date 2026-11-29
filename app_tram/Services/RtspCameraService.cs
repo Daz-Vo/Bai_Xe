@@ -74,6 +74,13 @@ namespace app_tram.Services
             else
             {
                 _capture = new VideoCapture(deviceIndex);
+                try
+                {
+                    // Đặt độ phân giải chuẩn 1280x720 (16:9) để tận dụng camera góc rộng, hình ảnh rõ nét và không bị viền đen
+                    _capture.Set(VideoCaptureProperties.FrameWidth, 1280);
+                    _capture.Set(VideoCaptureProperties.FrameHeight, 720);
+                }
+                catch { }
             }
 
             if (_capture.IsOpened())

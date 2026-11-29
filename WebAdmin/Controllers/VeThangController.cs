@@ -167,6 +167,16 @@ public class VeThangController(BaiXeDbContext context) : ControllerBase
         var theId = dto.TheNfcId.Trim();
         var bienSo = dto.BienSoXe.Trim().ToUpper();
 
+        // Tự động làm sạch nếu người dùng quét thẻ rồi gõ dính tiền tố biển số vào ô mã thẻ (ví dụ thẻ 2861053188 + 99)
+        if (theId.Length > 10 && bienSo.Length >= 2)
+        {
+            var tienToBienSo = bienSo[..2];
+            if (theId.EndsWith(tienToBienSo, StringComparison.OrdinalIgnoreCase))
+            {
+                theId = theId[..^tienToBienSo.Length];
+            }
+        }
+
         // Kiểm tra xem thẻ này đã được gán cho vé tháng đang hoạt động nào chưa
         var daTonTaiThe = await _context.VeThang
             .AnyAsync(v => v.TheNfcId == theId && v.TrangThai && v.NgayHetHan >= DateTime.UtcNow);
@@ -189,7 +199,9 @@ public class VeThangController(BaiXeDbContext context) : ControllerBase
         }
 
         var soThang = dto.SoThangDangKy > 0 ? dto.SoThangDangKy : 1;
-        var ngayBatDau = DateTime.UtcNow;
+        var ngayBatDau = dto.NgayBatDau.HasValue
+            ? DateTime.SpecifyKind(dto.NgayBatDau.Value.Date, DateTimeKind.Utc)
+            : DateTime.UtcNow;
         var ngayHetHan = ngayBatDau.AddMonths(soThang);
 
         List<int> cacLoaiXe = (dto.DanhSachLoaiXeIds != null && dto.DanhSachLoaiXeIds.Count > 0)
@@ -290,13 +302,35 @@ public class VeThangController(BaiXeDbContext context) : ControllerBase
     }
 
     /// <summary>
-    /// Cập nhật thông tin vé tháng (Biển số, Họ tên, SĐT, Ghi chú)
+    /// Cập nhật thông tin vé tháng (Mã thẻ, Biển số, Họ tên, SĐT, Loại xe, Thời hạn, Giá vé, Trạng thái, Ghi chú)
     /// </summary>
     [HttpPut("{id}")]
     public async Task<IActionResult> CapNhat(int id, [FromBody] CapNhatVeThangDto dto)
     {
         var veThang = await _context.VeThang.FindAsync(id);
         if (veThang == null) return NotFound(new { thongBao = "Không tìm thấy vé tháng!" });
+
+        // Cập nhật mã thẻ NFC nếu có thay đổi
+        if (!string.IsNullOrWhiteSpace(dto.TheNfcId))
+        {
+            var theIdMoi = dto.TheNfcId.Trim();
+            if (theIdMoi != veThang.TheNfcId)
+            {
+                var trungThe = await _context.VeThang.AnyAsync(v => v.TheNfcId == theIdMoi && v.Id != id && v.TrangThai && v.NgayHetHan >= DateTime.UtcNow);
+                if (trungThe)
+                {
+                    return BadRequest(new { thongBao = $"Thẻ NFC [{theIdMoi}] đang được gán cho một vé tháng còn hạn khác!" });
+                }
+
+                var coTrongKho = await _context.TheNfc.AnyAsync(t => t.Id == theIdMoi);
+                if (!coTrongKho)
+                {
+                    _context.TheNfc.Add(new TheNfc { Id = theIdMoi, MaInTrenThe = theIdMoi, NgayCap = DateTime.UtcNow });
+                }
+
+                veThang.TheNfcId = theIdMoi;
+            }
+        }
 
         if (!string.IsNullOrWhiteSpace(dto.BienSoXe))
             veThang.BienSoXe = dto.BienSoXe.Trim().ToUpper();
@@ -319,6 +353,26 @@ public class VeThangController(BaiXeDbContext context) : ControllerBase
         {
             veThang.LoaiXeId = dto.LoaiXeId;
             veThang.DanhSachLoaiXeIds = dto.LoaiXeId.ToString();
+        }
+
+        if (dto.GiaVe.HasValue && dto.GiaVe.Value >= 0)
+        {
+            veThang.GiaVe = dto.GiaVe.Value;
+        }
+
+        if (dto.NgayBatDau.HasValue)
+        {
+            veThang.NgayBatDau = DateTime.SpecifyKind(dto.NgayBatDau.Value.Date, DateTimeKind.Utc);
+        }
+
+        if (dto.NgayHetHan.HasValue)
+        {
+            veThang.NgayHetHan = DateTime.SpecifyKind(dto.NgayHetHan.Value.Date, DateTimeKind.Utc);
+        }
+
+        if (dto.TrangThai.HasValue)
+        {
+            veThang.TrangThai = dto.TrangThai.Value;
         }
 
         veThang.GhiChu = dto.GhiChu?.Trim();

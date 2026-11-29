@@ -30,6 +30,7 @@ public class YeuCauXeVaoDto
     public string BienSo { get; set; } = string.Empty;
     public int LoaiXeId { get; set; } = 1;
     public Guid? NhanVienVaoId { get; set; }
+    public string? AnhVao { get; set; }
 }
 
 public class YeuCauXeRaDto
@@ -37,6 +38,7 @@ public class YeuCauXeRaDto
     public string MaTheNfc { get; set; } = string.Empty;
     public string? BienSoQuetRa { get; set; }
     public Guid? NhanVienRaId { get; set; }
+    public string? AnhRa { get; set; }
 }
 
 public class KetQuaTinhTienDto
@@ -53,6 +55,7 @@ public class KetQuaTinhTienDto
     public string TenLoaiXe { get; set; } = string.Empty;
     public bool LaVeThang { get; set; } = false;
     public string? ThongTinVeThang { get; set; }
+    public string? AnhVao { get; set; }
 }
 
 public class DangKyVeThangDto
@@ -64,6 +67,7 @@ public class DangKyVeThangDto
     public int LoaiXeId { get; set; } = 1;
     public List<int>? DanhSachLoaiXeIds { get; set; } // Danh sách ID các loại xe được áp dụng (1 hoặc nhiều)
     public int SoThangDangKy { get; set; } = 1; // 1, 3, 6, 12 tháng
+    public DateTime? NgayBatDau { get; set; } // Tùy chọn ngày bắt đầu (mặc định hôm nay)
     public decimal? GiaVe { get; set; }
     public string? GhiChu { get; set; }
 }
@@ -77,11 +81,16 @@ public class GiaHanVeThangDto
 
 public class CapNhatVeThangDto
 {
+    public string? TheNfcId { get; set; }
     public string BienSoXe { get; set; } = string.Empty;
     public string HoTenChuXe { get; set; } = string.Empty;
     public string? SoDienThoai { get; set; }
     public int LoaiXeId { get; set; } = 1;
     public List<int>? DanhSachLoaiXeIds { get; set; }
+    public decimal? GiaVe { get; set; }
+    public DateTime? NgayBatDau { get; set; }
+    public DateTime? NgayHetHan { get; set; }
+    public bool? TrangThai { get; set; }
     public string? GhiChu { get; set; }
 }
 
@@ -122,6 +131,6 @@ public class XeGuiQuaHanDto
     public DateTime ThoiGianVao { get; set; }
     public double SoGioGui { get; set; }
     public double SoNgayGui { get; set; }
-    public string MucDoCanhBao { get; set; } = "Qua24h"; // "Qua24h", "Qua3Ngay", "Qua7Ngay"
+    public string MucDoCanhBao { get; set; } = "QuaDemHopLe"; // "QuaDemHopLe", "Qua3Ngay", "Qua7Ngay"
     public string? GhiChu { get; set; }
 }

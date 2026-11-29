@@ -20,7 +20,15 @@ public class CauHinhCamera : CauHinhTram
             CameraRaIndex = tram.CameraRaIndex,
             CameraRaUrl = tram.CameraRaUrl,
             DungRtspRa = tram.DungRtspRa,
-            TatCamRa = tram.TatCamRa
+            TatCamRa = tram.TatCamRa,
+            LoaiXeMacDinhId = tram.LoaiXeMacDinhId,
+            CongUsbNfc = tram.CongUsbNfc,
+            PhimChupAnhVao = tram.PhimChupAnhVao,
+            PhimXeKhongBienSo = tram.PhimXeKhongBienSo,
+            PhimHuyPhieuVao = tram.PhimHuyPhieuVao,
+            PhimLuuPhieuVao = tram.PhimLuuPhieuVao,
+            PhimChoXeRa = tram.PhimChoXeRa,
+            PhimXuLyMatThe = tram.PhimXuLyMatThe
         };
     }
 }

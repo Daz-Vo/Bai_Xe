@@ -11,6 +11,7 @@ public class LichSuXeRaModel
     public string ThoiGianRa { get; set; } = string.Empty;
     public string SoTien { get; set; } = string.Empty;
     public string MaThe { get; set; } = string.Empty;
+    public string? AnhVao { get; set; }
 }
 
 /// <summary>
@@ -22,4 +23,5 @@ public class LichSuXeVaoModel
     public string LoaiXe { get; set; } = string.Empty;
     public string ThoiGianVao { get; set; } = string.Empty;
     public string MaThe { get; set; } = string.Empty;
+    public string? AnhVao { get; set; }
 }

@@ -18,6 +18,10 @@ out/
 cauhinh_tram.json
 appsettings.Development.json
 
+## Uploads & Captures
+WebAdmin/wwwroot/captures/
+WebAdmin/wwwroot/uploads/
+
 ## Visual Studio Code
 .vscode/
 

@@ -60,6 +60,7 @@ public partial class FormTramKiemSoat
         if (dgvLichSuVao.Columns["LoaiXe"] is { } colLoaiXe) colLoaiXe.HeaderText = "Loại xe";
         if (dgvLichSuVao.Columns["ThoiGianVao"] is { } colThoiGianVao) colThoiGianVao.HeaderText = "Giờ vào";
         if (dgvLichSuVao.Columns["MaThe"] is { } colMaThe) colMaThe.HeaderText = "Mã thẻ";
+        if (dgvLichSuVao.Columns["AnhVao"] is { } colAnhVao) colAnhVao.Visible = false;
         _daCauHinhCotVao = true;
     }
 
@@ -72,25 +73,25 @@ public partial class FormTramKiemSoat
     {
         if (_cheDoLan == "Vao")
         {
-            if (e.KeyCode == Keys.Space || e.KeyCode == Keys.F3)
+            if (e.KeyCode == _cauHinh.KeyChupAnhVao || (e.KeyCode == Keys.Space && _cauHinh.KeyChupAnhVao == Keys.Space) || e.KeyCode == Keys.F3)
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
                 await ChupAnhVaNhanDienBienSoVaoAsync();
             }
-            else if (e.KeyCode == Keys.F4)
+            else if (e.KeyCode == _cauHinh.KeyXeKhongBienSo)
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
                 TaoPhieuXeKhongBienSoVao();
             }
-            else if (e.KeyCode == Keys.Escape)
+            else if (e.KeyCode == _cauHinh.KeyHuyPhieuVao)
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
                 HuyPhieuTamVao();
             }
-            else if (e.KeyCode == Keys.F2)
+            else if (e.KeyCode == _cauHinh.KeyLuuPhieuVao)
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
@@ -99,7 +100,16 @@ public partial class FormTramKiemSoat
         }
         else if (_cheDoLan == "Ra")
         {
-            if (e.KeyCode == Keys.F8)
+            if (e.KeyCode == _cauHinh.KeyChoXeRa)
+            {
+                e.Handled = true;
+                e.SuppressKeyPress = true;
+                if (btnChoXeRa.Enabled && _ketQuaTinhTienHienTai != null)
+                {
+                    btnChoXeRa_Click(this, EventArgs.Empty);
+                }
+            }
+            else if (e.KeyCode == _cauHinh.KeyXuLyMatThe)
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
@@ -121,7 +131,7 @@ public partial class FormTramKiemSoat
                 KichHoatPhieuTam(txtBienSoVao.Text);
             }
         }
-        else if (e.KeyCode == Keys.Escape)
+        else if (e.KeyCode == Keys.Escape || e.KeyCode == _cauHinh.KeyHuyPhieuVao)
         {
             e.Handled = true;
             e.SuppressKeyPress = true;
@@ -148,12 +158,12 @@ public partial class FormTramKiemSoat
         _coPhieuTamVao = true;
         txtMaTheNfcVao.Text = string.Empty; // Đảm bảo ô thẻ trống, sẵn sàng đợi áp thẻ
 
-        HienThongBaoVao($"⏳ ĐÃ CÓ BIỂN SỐ: [{txtBienSoVao.Text}] • Vui lòng áp thẻ NFC vào đầu đọc (Ấn ESC để hủy)", true);
-        HienThongBaoHeThong($"📋 ĐÃ NHẬN DIỆN BIỂN SỐ: [{txtBienSoVao.Text}]! Hãy áp thẻ NFC để hoàn tất check-in (Ấn ESC để hủy).", LoaiThongBao.CanhBao);
+        HienThongBaoVao($"⏳ ĐÃ CÓ BIỂN SỐ: [{txtBienSoVao.Text}] • Vui lòng áp thẻ NFC vào đầu đọc (Ấn {_cauHinh.PhimHuyPhieuVao} để hủy)", true);
+        HienThongBaoHeThong($"📋 ĐÃ NHẬN DIỆN BIỂN SỐ: [{txtBienSoVao.Text}]! Hãy áp thẻ NFC để hoàn tất check-in (Ấn {_cauHinh.PhimHuyPhieuVao} để hủy).", LoaiThongBao.CanhBao);
     }
 
     /// <summary>
-    /// Hủy bỏ phiếu tạm khi lỡ tay ấn Enter hoặc xe quay đầu (Phím ESC).
+    /// Hủy bỏ phiếu tạm khi lỡ tay ấn Enter hoặc xe quay đầu (Phím ESC hoặc phím cấu hình).
     /// </summary>
     public void HuyPhieuTamVao()
     {
@@ -167,8 +177,8 @@ public partial class FormTramKiemSoat
             _anhChupTamVao = null;
         }
 
-        HienThongBaoVao("Trạng thái: Sẵn sàng kiểm soát xe vào (Ấn Phím Space để chụp ảnh)", false);
-        HienThongBaoHeThong("ℹ️ Đã xóa/hủy phiếu tạm (phím ESC). Sẵn sàng cho lượt xe tiếp theo.", LoaiThongBao.BinhThuong);
+        HienThongBaoVao($"Trạng thái: Sẵn sàng kiểm soát xe vào (Ấn Phím {_cauHinh.PhimChupAnhVao} để chụp ảnh)", LoaiThongBao.BinhThuong);
+        HienThongBaoHeThong($"ℹ️ Đã xóa/hủy phiếu tạm (phím {_cauHinh.PhimHuyPhieuVao}). Sẵn sàng cho lượt xe tiếp theo.", LoaiThongBao.BinhThuong);
         try { System.Media.SystemSounds.Asterisk.Play(); } catch { }
     }
 
@@ -239,8 +249,8 @@ public partial class FormTramKiemSoat
                 _coPhieuTamVao = false;
                 txtBienSoVao.Text = string.Empty;
                 txtMaTheNfcVao.Text = string.Empty;
-                HienThongBaoVao("⚠️ Không tìm thấy biển số! Ấn [Space] để chụp lại, hoặc ấn [F4] nếu là Xe Không Biển Số.", false);
-                HienThongBaoHeThong("⚠️ Không tìm thấy biển số! Ấn [Space] chụp lại hoặc ấn [F4] nếu là xe không biển số/biển mờ.", LoaiThongBao.CanhBao);
+                HienThongBaoVao($"⚠️ Không tìm thấy biển số! Ấn [{_cauHinh.PhimChupAnhVao}] để chụp lại, hoặc ấn [{_cauHinh.PhimXeKhongBienSo}] nếu là Xe Không Biển Số.", false);
+                HienThongBaoHeThong($"⚠️ Không tìm thấy biển số! Ấn [{_cauHinh.PhimChupAnhVao}] chụp lại hoặc ấn [{_cauHinh.PhimXeKhongBienSo}] nếu là xe không biển số/biển mờ.", LoaiThongBao.CanhBao);
                 try { System.Media.SystemSounds.Exclamation.Play(); } catch { }
             }
         }
@@ -256,7 +266,7 @@ public partial class FormTramKiemSoat
     }
 
     /// <summary>
-    /// Tạo phiếu tạm cho trường hợp phương tiện không có biển số, biển mờ hoặc xe đạp điện (Phím F4)
+    /// Tạo phiếu tạm cho trường hợp phương tiện không có biển số, biển mờ hoặc xe đạp điện (Phím F4 hoặc cấu hình)
     /// </summary>
     public void TaoPhieuXeKhongBienSoVao()
     {
@@ -277,7 +287,7 @@ public partial class FormTramKiemSoat
             if (string.IsNullOrWhiteSpace(txtBienSoVao.Text))
             {
                 txtMaTheNfcVao.Text = string.Empty;
-                HienThongBaoVao("⚠️ Chưa có biển số xe! Vui lòng ấn [Phím Space] để nhận diện biển số trước.", false);
+                HienThongBaoVao($"⚠️ Chưa có biển số xe! Vui lòng ấn [Phím {_cauHinh.PhimChupAnhVao}] để nhận diện biển số trước.", false);
                 try { System.Media.SystemSounds.Exclamation.Play(); } catch { }
                 return;
             }
@@ -297,7 +307,7 @@ public partial class FormTramKiemSoat
         if (string.IsNullOrWhiteSpace(bienSo))
         {
             txtMaTheNfcVao.Text = string.Empty;
-            HienThongBaoVao("⚠️ Chưa có biển số xe! Vui lòng ấn [Phím Space] hoặc [📸 Chụp] để nhận diện biển số trước khi áp thẻ.", false);
+            HienThongBaoVao($"⚠️ Chưa có biển số xe! Vui lòng ấn [Phím {_cauHinh.PhimChupAnhVao}] hoặc [📸 Chụp] để nhận diện biển số trước khi áp thẻ.", false);
             return;
         }
 
@@ -323,13 +333,46 @@ public partial class FormTramKiemSoat
                 return;
             }
 
-            // 2. Tiến hành tạo phiếu gửi xe vào CSDL
+            // 2. Lấy ảnh chụp xe lúc vào để lưu vào ổ cứng (dùng ảnh RAM nếu có, hoặc chụp trực tiếp frame cam hiện tại)
+            string? duongDanAnhVao = null;
+            Bitmap? anhDeLuu = null;
+            lock (_frameLock)
+            {
+                if (_anhChupTamVao != null)
+                {
+                    anhDeLuu = (Bitmap)_anhChupTamVao.Clone();
+                }
+                else if (_latestCleanFrame != null)
+                {
+                    // Trường hợp ấn F4 (xe đạp / xe không biển số) hoặc nhập tay không qua bước chụp AI
+                    anhDeLuu = (Bitmap)_latestCleanFrame.Clone();
+                }
+            }
+
+            if (anhDeLuu != null)
+            {
+                try
+                {
+                    duongDanAnhVao = app_tram.Services.HinhAnhXeHelper.LuuAnhXeVao(anhDeLuu, bienSo, maThe, DateTime.Now);
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"[Lỗi lưu ảnh xe vào]: {ex.Message}");
+                }
+                finally
+                {
+                    anhDeLuu.Dispose();
+                }
+            }
+
+            // 3. Tiến hành tạo phiếu gửi xe vào CSDL
             var ketQua = await _dbService.XuLyXeVao(new YeuCauXeVaoDto
             {
                 MaTheNfc = maThe,
                 BienSo = bienSo,
                 LoaiXeId = loaiXeId,
-                NhanVienVaoId = NhanVienHienTai?.Id
+                NhanVienVaoId = NhanVienHienTai?.Id,
+                AnhVao = duongDanAnhVao
             });
 
             _maTheVuaVao = maThe;
@@ -349,12 +392,14 @@ public partial class FormTramKiemSoat
                 _anhChupTamVao = null;
             }
 
+            string tenLoaiXe = radOTo.Checked ? "Xe ô tô 4-7 chỗ" : (radXeDap.Checked ? "Xe đạp / Xe điện" : "Xe máy");
             ThemVaoDauLichSuVao(new LichSuXeVaoModel
             {
                 BienSo = bienSo,
-                LoaiXe = _danhSachLoaiXe.FirstOrDefault(x => x.Id == loaiXeId)?.TenLoaiXe ?? "Xe máy",
+                LoaiXe = tenLoaiXe,
                 ThoiGianVao = DateTime.Now.ToString("HH:mm:ss dd/MM"),
-                MaThe = string.IsNullOrEmpty(maThe) ? "---" : maThe
+                MaThe = string.IsNullOrEmpty(maThe) ? "---" : maThe,
+                AnhVao = duongDanAnhVao
             });
             await CapNhatThongKe();
         }
@@ -379,15 +424,53 @@ public partial class FormTramKiemSoat
         }
     }
 
-    private void HienThongBaoVao(string thongBao, bool thanhCong)
+    private void HienThongBaoVao(string thongBao, LoaiThongBao loai = LoaiThongBao.BinhThuong)
     {
         lblThongBaoVao.Visible = true;
         lblThongBaoVao.Text = thongBao;
-        lblThongBaoVao.BackColor = Color.FromArgb(thanhCong ? 6 : 127, thanhCong ? 78 : 29, thanhCong ? 59 : 29);
-        lblThongBaoVao.ForeColor = Color.FromArgb(thanhCong ? 52 : 252, thanhCong ? 211 : 165, thanhCong ? 153 : 165);
+
+        switch (loai)
+        {
+            case LoaiThongBao.ThanhCong:
+                lblThongBaoVao.BackColor = Color.FromArgb(6, 78, 59);
+                lblThongBaoVao.ForeColor = Color.FromArgb(52, 211, 153);
+                break;
+            case LoaiThongBao.CanhBao:
+                lblThongBaoVao.BackColor = Color.FromArgb(120, 53, 15);
+                lblThongBaoVao.ForeColor = Color.FromArgb(254, 240, 138);
+                break;
+            case LoaiThongBao.Loi:
+                lblThongBaoVao.BackColor = Color.FromArgb(127, 29, 29);
+                lblThongBaoVao.ForeColor = Color.FromArgb(254, 202, 202);
+                break;
+            default: // BinhThuong (như trạng thái sẵn sàng làm việc)
+                lblThongBaoVao.BackColor = Color.FromArgb(30, 41, 59);
+                lblThongBaoVao.ForeColor = Color.FromArgb(148, 163, 184);
+                break;
+        }
 
         // Hiển thị đồng thời lên dải thông báo hệ thống trên cùng
-        HienThongBaoHeThong(thongBao, thanhCong ? LoaiThongBao.ThanhCong : LoaiThongBao.Loi);
+        HienThongBaoHeThong(thongBao, loai);
+    }
+
+    private void HienThongBaoVao(string thongBao, bool thanhCong)
+    {
+        if (thanhCong)
+        {
+            HienThongBaoVao(thongBao, LoaiThongBao.ThanhCong);
+        }
+        else if (thongBao.StartsWith("Trạng thái") || thongBao.StartsWith("ℹ️"))
+        {
+            HienThongBaoVao(thongBao, LoaiThongBao.BinhThuong);
+        }
+        else if (thongBao.StartsWith("⚠️") || thongBao.StartsWith("Vui lòng") || thongBao.StartsWith("⏳"))
+        {
+            HienThongBaoVao(thongBao, LoaiThongBao.CanhBao);
+        }
+        else
+        {
+            HienThongBaoVao(thongBao, LoaiThongBao.Loi);
+        }
     }
 
     private async Task TaiLichSuVao(bool lamMoi = false)
@@ -419,7 +502,8 @@ public partial class FormTramKiemSoat
                 BienSo = p.BienSo,
                 LoaiXe = p.LoaiXe?.TenLoaiXe ?? "Xe máy",
                 ThoiGianVao = p.ThoiGianVao.ToLocalTime().ToString("HH:mm:ss dd/MM"),
-                MaThe = string.IsNullOrEmpty(p.TheNfcId) ? "---" : p.TheNfcId
+                MaThe = string.IsNullOrEmpty(p.TheNfcId) ? "---" : p.TheNfcId,
+                AnhVao = p.AnhVao
             }).ToList();
 
             this.Invoke(() =>
@@ -468,7 +552,6 @@ public partial class FormTramKiemSoat
                 dgvLichSuVao.FirstDisplayedScrollingRowIndex = 0;
             }
         });
-    }
     }
 
     #endregion

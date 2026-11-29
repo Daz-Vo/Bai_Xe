@@ -1,6 +1,8 @@
 using System;
 using System.IO;
 using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Windows.Forms;
 
 namespace app_tram.Models;
 
@@ -9,6 +11,7 @@ namespace app_tram.Models;
 /// - Chế độ làn hoạt động ("Vao" hoặc "Ra")
 /// - Cấu hình nguồn Camera cho Làn Vào (Webcam USB hoặc Camera IP RTSP)
 /// - Cấu hình nguồn Camera cho Làn Ra (Webcam USB hoặc Camera IP RTSP)
+/// - Cấu hình phím tắt thao tác nhanh
 /// </summary>
 public class CauHinhTram
 {
@@ -38,6 +41,52 @@ public class CauHinhTram
     public string CameraRaUrl { get; set; } = "";
     public bool DungRtspRa { get; set; } = false;
     public bool TatCamRa { get; set; } = false;
+
+    // ─── CẤU HÌNH PHÍM TẮT THAO TÁC ───
+    public string PhimChupAnhVao { get; set; } = "Space";       // Phím chụp & quét AI biển số (Làn Vào)
+    public string PhimXeKhongBienSo { get; set; } = "F4";        // Phím tạo phiếu xe không biển số / xe đạp (Làn Vào)
+    public string PhimHuyPhieuVao { get; set; } = "Escape";     // Phím hủy bỏ phiếu tạm / xe lùi quay đầu (Làn Vào)
+    public string PhimLuuPhieuVao { get; set; } = "F2";         // Phím xác nhận lưu phiếu vào CSDL (Làn Vào)
+    public string PhimChoXeRa { get; set; } = "F9";             // Phím xác nhận thu tiền & cho xe ra (Làn Ra)
+    public string PhimXuLyMatThe { get; set; } = "F8";          // Phím mở giao diện xử lý sự cố mất thẻ (Làn Ra)
+
+    [JsonIgnore]
+    public Keys KeyChupAnhVao => ParseKey(PhimChupAnhVao, Keys.Space);
+
+    [JsonIgnore]
+    public Keys KeyXeKhongBienSo => ParseKey(PhimXeKhongBienSo, Keys.F4);
+
+    [JsonIgnore]
+    public Keys KeyHuyPhieuVao => ParseKey(PhimHuyPhieuVao, Keys.Escape);
+
+    [JsonIgnore]
+    public Keys KeyLuuPhieuVao => ParseKey(PhimLuuPhieuVao, Keys.F2);
+
+    [JsonIgnore]
+    public Keys KeyChoXeRa => ParseKey(PhimChoXeRa, Keys.F9);
+
+    [JsonIgnore]
+    public Keys KeyXuLyMatThe => ParseKey(PhimXuLyMatThe, Keys.F8);
+
+    public static Keys ParseKey(string? keyName, Keys defaultKey)
+    {
+        if (string.IsNullOrWhiteSpace(keyName)) return defaultKey;
+        if (Enum.TryParse<Keys>(keyName.Trim(), true, out var key))
+        {
+            return key;
+        }
+        return defaultKey;
+    }
+
+    public void KhoiPhucPhimTatMacDinh()
+    {
+        PhimChupAnhVao = "Space";
+        PhimXeKhongBienSo = "F4";
+        PhimHuyPhieuVao = "Escape";
+        PhimLuuPhieuVao = "F2";
+        PhimChoXeRa = "F9";
+        PhimXuLyMatThe = "F8";
+    }
 
     private static string DuongDanFileSetting => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cauhinh_tram.json");
     private static string DuongDanFileSettingCu => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "cauhinh_camera.json");

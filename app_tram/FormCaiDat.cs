@@ -81,6 +81,7 @@ public partial class FormCaiDat : Form
 
         NapDuLieuCameraTheoLan(lanHienTai);
         KhoiTaoNfcTimer();
+        KhoiTaoGiaoDienPhimTat();
 
         _testNfcService.OnTheQuet += OnTestTheQuetTuUsb;
         cboCongUsb.SelectedIndexChanged += cboCongUsb_SelectedIndexChanged;
@@ -291,11 +292,119 @@ public partial class FormCaiDat : Form
             _cauHinh.CongUsbNfc = "";
         }
 
+        // Lưu cấu hình phím tắt thao tác
+        _cauHinh.PhimChupAnhVao = cboPhimChupAnhVao.SelectedItem?.ToString() ?? "Space";
+        _cauHinh.PhimXeKhongBienSo = cboPhimXeKhongBienSo.SelectedItem?.ToString() ?? "F4";
+        _cauHinh.PhimHuyPhieuVao = cboPhimHuyPhieuVao.SelectedItem?.ToString() ?? "Escape";
+        _cauHinh.PhimLuuPhieuVao = cboPhimLuuPhieuVao.SelectedItem?.ToString() ?? "F2";
+        _cauHinh.PhimChoXeRa = cboPhimChoXeRa.SelectedItem?.ToString() ?? "F9";
+        _cauHinh.PhimXuLyMatThe = cboPhimXuLyMatThe.SelectedItem?.ToString() ?? "F8";
+
         _testNfcService.DungDoc();
         _cauHinh.LuuCauHinh();
 
         this.DialogResult = DialogResult.OK;
         this.Close();
+    }
+
+    private static readonly string[] _danhSachPhimHoTro =
+    [
+        "Space", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12",
+        "Escape", "Enter", "Insert", "Delete", "Home", "End", "PageUp", "PageDown"
+    ];
+
+    private void KhoiTaoGiaoDienPhimTat()
+    {
+        ComboBox[] combos = [
+            cboPhimChupAnhVao,
+            cboPhimXeKhongBienSo,
+            cboPhimHuyPhieuVao,
+            cboPhimLuuPhieuVao,
+            cboPhimChoXeRa,
+            cboPhimXuLyMatThe
+        ];
+
+        foreach (var cbo in combos)
+        {
+            cbo.Items.Clear();
+            cbo.Items.AddRange(_danhSachPhimHoTro);
+            GanSuKienBatPhimCombo(cbo);
+        }
+
+        ChonItemComboBox(cboPhimChupAnhVao, _cauHinh.PhimChupAnhVao, "Space");
+        ChonItemComboBox(cboPhimXeKhongBienSo, _cauHinh.PhimXeKhongBienSo, "F4");
+        ChonItemComboBox(cboPhimHuyPhieuVao, _cauHinh.PhimHuyPhieuVao, "Escape");
+        ChonItemComboBox(cboPhimLuuPhieuVao, _cauHinh.PhimLuuPhieuVao, "F2");
+        ChonItemComboBox(cboPhimChoXeRa, _cauHinh.PhimChoXeRa, "F9");
+        ChonItemComboBox(cboPhimXuLyMatThe, _cauHinh.PhimXuLyMatThe, "F8");
+    }
+
+    private static void ChonItemComboBox(ComboBox cbo, string? giaTri, string macDinh)
+    {
+        string tim = string.IsNullOrWhiteSpace(giaTri) ? macDinh : giaTri;
+        int idx = -1;
+        for (int i = 0; i < cbo.Items.Count; i++)
+        {
+            if (string.Equals(cbo.Items[i]?.ToString(), tim, StringComparison.OrdinalIgnoreCase))
+            {
+                idx = i;
+                break;
+            }
+        }
+        cbo.SelectedIndex = idx >= 0 ? idx : 0;
+    }
+
+    private static void GanSuKienBatPhimCombo(ComboBox cbo)
+    {
+        cbo.KeyDown += (s, e) =>
+        {
+            Keys k = e.KeyCode;
+            string keyName = k.ToString();
+            for (int i = 0; i < cbo.Items.Count; i++)
+            {
+                if (string.Equals(cbo.Items[i]?.ToString(), keyName, StringComparison.OrdinalIgnoreCase))
+                {
+                    cbo.SelectedIndex = i;
+                    e.Handled = true;
+                    e.SuppressKeyPress = true;
+                    return;
+                }
+            }
+        };
+    }
+
+    private void btnTabThietBi_Click(object? sender, EventArgs e)
+    {
+        pnlTabThietBi.Visible = true;
+        pnlTabPhimTat.Visible = false;
+
+        btnTabThietBi.BackColor = Color.FromArgb(5, 150, 105);
+        btnTabThietBi.ForeColor = Color.White;
+
+        btnTabPhimTat.BackColor = Color.FromArgb(30, 41, 59);
+        btnTabPhimTat.ForeColor = Color.FromArgb(148, 163, 184);
+    }
+
+    private void btnTabPhimTat_Click(object? sender, EventArgs e)
+    {
+        pnlTabThietBi.Visible = false;
+        pnlTabPhimTat.Visible = true;
+
+        btnTabPhimTat.BackColor = Color.FromArgb(5, 150, 105);
+        btnTabPhimTat.ForeColor = Color.White;
+
+        btnTabThietBi.BackColor = Color.FromArgb(30, 41, 59);
+        btnTabThietBi.ForeColor = Color.FromArgb(148, 163, 184);
+    }
+
+    private void btnMacDinhPhimTat_Click(object? sender, EventArgs e)
+    {
+        ChonItemComboBox(cboPhimChupAnhVao, "Space", "Space");
+        ChonItemComboBox(cboPhimXeKhongBienSo, "F4", "F4");
+        ChonItemComboBox(cboPhimHuyPhieuVao, "Escape", "Escape");
+        ChonItemComboBox(cboPhimLuuPhieuVao, "F2", "F2");
+        ChonItemComboBox(cboPhimChoXeRa, "F9", "F9");
+        ChonItemComboBox(cboPhimXuLyMatThe, "F8", "F8");
     }
 
     private void NapDanhSachCongUsbNfc()

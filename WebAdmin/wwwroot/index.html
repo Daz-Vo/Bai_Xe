@@ -1764,7 +1764,7 @@
 
     <!-- MODAL ĐĂNG KÝ VÉ THÁNG -->
     <div id="modalDangKyVeThang" class="modal-overlay">
-        <div class="modal" style="width: 560px;">
+        <div class="modal" style="width: 720px; max-width: 95vw;">
             <div class="modal-header">
                 <h3><i class="fa-solid fa-id-card-clip" style="color: var(--primary);"></i> Đăng Ký Vé Tháng Mới</h3>
                 <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="dongModalDangKyVeThang()"></i>
@@ -1777,7 +1777,8 @@
                 </div>
                 <div class="form-group">
                     <label>Biển Số Xe Đăng Ký *</label>
-                    <input type="text" id="inpDangKyBienSo" placeholder="Ví dụ: 29-E1 123.45" style="text-transform: uppercase;">
+                    <input type="text" id="inpDangKyBienSo" placeholder="Ví dụ: 29-E1-123.45 (HOẶC 29-E1-123.45, 30A-999.99)" style="text-transform: uppercase;">
+                    <small style="color: var(--text-muted); font-size: 11px; display: block; margin-top: 4px;">Có thể nhập nhiều biển số (cách nhau bởi dấu phẩy) nếu gán cả xe máy & ô tô</small>
                 </div>
             </div>
 
@@ -1802,10 +1803,14 @@
                 </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Ngày Bắt Đầu *</label>
+                    <input type="date" id="inpDangKyNgayBatDau" onchange="capNhatNgayHetHanDuKienDangKy()">
+                </div>
                 <div class="form-group">
                     <label>Thời Hạn Đăng Ký *</label>
-                    <select id="selDangKySoThang" onchange="tinhGiaGoiYDangKy()">
+                    <select id="selDangKySoThang" onchange="tinhGiaGoiYDangKy(); capNhatNgayHetHanDuKienDangKy();">
                         <option value="1">1 Tháng</option>
                         <option value="3">3 Tháng</option>
                         <option value="6">6 Tháng</option>
@@ -1817,6 +1822,9 @@
                     <input type="number" id="inpDangKyGiaVe" value="100000" style="font-weight: 700; color: #0284c7;">
                 </div>
             </div>
+            <div id="lblNgayHetHanDuKienDangKy" style="font-size: 12px; color: var(--text-muted); margin-top: -6px; margin-bottom: 12px; font-weight: 500;">
+                <i class="fa-solid fa-clock"></i> Hạn vé dự kiến: ---
+            </div>
 
             <div class="form-group">
                 <label>Ghi Chú (Tùy chọn)</label>
@@ -1826,6 +1834,86 @@
             <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
                 <button class="btn-refresh" onclick="dongModalDangKyVeThang()">Hủy</button>
                 <button class="btn-primary" onclick="luuDangKyVeThang()"><i class="fa-solid fa-check"></i> Xác Nhận Đăng Ký</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL SỬA THÔNG TIN VÉ THÁNG -->
+    <div id="modalSuaVeThang" class="modal-overlay">
+        <div class="modal" style="width: 720px; max-width: 95vw;">
+            <div class="modal-header">
+                <h3><i class="fa-solid fa-pen-to-square" style="color: var(--primary);"></i> Chỉnh Sửa Thông Tin Vé Tháng</h3>
+                <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="dongModalSuaVeThang()"></i>
+            </div>
+
+            <input type="hidden" id="inpSuaVeThangId">
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Mã Thẻ NFC (ID) *</label>
+                    <input type="text" id="inpSuaTheNfc" placeholder="Quẹt thẻ hoặc nhập mã...">
+                </div>
+                <div class="form-group">
+                    <label>Biển Số Xe Đăng Ký *</label>
+                    <input type="text" id="inpSuaBienSo" placeholder="Ví dụ: 29-E1-123.45 (HOẶC 29-E1-123.45, 30A-999.99)" style="text-transform: uppercase;">
+                    <small style="color: var(--text-muted); font-size: 11px; display: block; margin-top: 4px;">Có thể nhập nhiều biển số (cách nhau bởi dấu phẩy)</small>
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Họ Tên Chủ Xe / Cư Dân *</label>
+                    <input type="text" id="inpSuaHoTen" placeholder="Ví dụ: Nguyễn Văn A">
+                </div>
+                <div class="form-group">
+                    <label>Số Điện Thoại</label>
+                    <input type="text" id="inpSuaSdt" placeholder="Ví dụ: 0987654321">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <span><i class="fa-solid fa-layer-group" style="color:var(--primary);"></i> Áp Dụng Cho Loại Phương Tiện *</span>
+                    <small style="color: #0284c7; font-weight: 600;">(Tích chọn 1 hoặc nhiều loại xe cho 1 vé)</small>
+                </label>
+                <div id="boxChonLoaiXeSua" style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+                    <!-- Sẽ được khởi tạo tự động từ CSDL Bảng Giá -->
+                </div>
+            </div>
+
+            <!-- Khung thông tin thời hạn vé (Chỉ xem - gia hạn bằng nút Gia Hạn) -->
+            <div style="background: #f8fafc; border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <span style="color: var(--text-muted); font-size: 13px; display: block; margin-bottom: 2px;">Thời Hạn Sử Dụng Của Vé:</span>
+                    <strong id="lblSuaThoiHanHienTai" style="color: #0284c7; font-size: 15px;">---</strong>
+                </div>
+                <div style="font-size: 12px; color: var(--text-muted); text-align: right; max-width: 260px;">
+                    <i class="fa-solid fa-circle-info" style="color: #0284c7;"></i> Để thay đổi hoặc cộng dồn thời hạn, vui lòng sử dụng chức năng <strong>Gia hạn</strong> ngoài danh sách vé.
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                <div class="form-group">
+                    <label>Giá Cước Vé Tháng (VNĐ)</label>
+                    <input type="number" id="inpSuaGiaVe" style="font-weight: 700; color: #0284c7;">
+                </div>
+                <div class="form-group">
+                    <label>Trạng Thái Vé</label>
+                    <select id="selSuaTrangThai">
+                        <option value="1">🟢 Hoạt động (Hợp lệ)</option>
+                        <option value="0">🔒 Tạm khóa vé</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Ghi Chú</label>
+                <input type="text" id="inpSuaGhiChu" placeholder="Ghi chú thêm...">
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px;">
+                <button class="btn-refresh" onclick="dongModalSuaVeThang()">Hủy</button>
+                <button class="btn-primary" onclick="luuSuaVeThang()"><i class="fa-solid fa-floppy-disk"></i> Lưu Thay Đổi</button>
             </div>
         </div>
     </div>
@@ -2655,6 +2743,27 @@
             document.getElementById('inpDangKyGiaVe').value = tong1Thang * soThang;
         }
 
+        function capNhatNgayHetHanDuKienDangKy() {
+            const elNgayBD = document.getElementById('inpDangKyNgayBatDau');
+            const elSoThang = document.getElementById('selDangKySoThang');
+            const lbl = document.getElementById('lblNgayHetHanDuKienDangKy');
+            if (!elNgayBD || !elSoThang || !lbl) return;
+
+            const bdVal = elNgayBD.value;
+            if (!bdVal) {
+                lbl.innerHTML = '<i class="fa-solid fa-clock"></i> Hạn vé dự kiến: ---';
+                return;
+            }
+            const bd = new Date(bdVal + 'T00:00:00');
+            const soThang = parseInt(elSoThang.value) || 1;
+            const hh = new Date(bd);
+            hh.setMonth(hh.getMonth() + soThang);
+
+            const bdStr = bd.toLocaleDateString('vi-VN');
+            const hhStr = hh.toLocaleDateString('vi-VN');
+            lbl.innerHTML = `<i class="fa-solid fa-circle-check" style="color: #16a34a;"></i> Hiệu lực từ: <strong>${bdStr}</strong> → Hết hạn: <strong>${hhStr}</strong>`;
+        }
+
         async function moModalDangKyVeThang() {
             document.getElementById('inpDangKyTheNfc').value = '';
             document.getElementById('inpDangKyBienSo').value = '';
@@ -2662,6 +2771,15 @@
             document.getElementById('inpDangKySdt').value = '';
             document.getElementById('selDangKySoThang').value = '1';
             document.getElementById('inpDangKyGhiChu').value = '';
+
+            const inpBD = document.getElementById('inpDangKyNgayBatDau');
+            if (inpBD) {
+                const today = new Date();
+                const yyyy = today.getFullYear();
+                const mm = String(today.getMonth() + 1).padStart(2, '0');
+                const dd = String(today.getDate()).padStart(2, '0');
+                inpBD.value = `${yyyy}-${mm}-${dd}`;
+            }
 
             // Đảm bảo lấy bảng giá mới nhất từ CSDL
             if (danhSachBangGiaCache.length === 0) {
@@ -2677,6 +2795,7 @@
             }
 
             tinhGiaGoiYDangKy();
+            capNhatNgayHetHanDuKienDangKy();
             document.getElementById('modalDangKyVeThang').classList.add('active');
             setTimeout(() => document.getElementById('inpDangKyTheNfc').focus(), 150);
         }
@@ -2702,6 +2821,7 @@
             const soThang = parseInt(document.getElementById('selDangKySoThang').value) || 1;
             const giaVe = parseFloat(document.getElementById('inpDangKyGiaVe').value) || 0;
             const ghiChu = document.getElementById('inpDangKyGhiChu').value.trim();
+            const ngayBatDau = document.getElementById('inpDangKyNgayBatDau') ? document.getElementById('inpDangKyNgayBatDau').value : null;
 
             if (!theNfcId) { alert('Vui lòng quẹt hoặc nhập mã thẻ NFC!'); return; }
             if (!bienSoXe) { alert('Vui lòng nhập biển số xe đăng ký!'); return; }
@@ -2720,6 +2840,7 @@
                         danhSachLoaiXeIds: danhSachLoaiXeIds,
                         soThangDangKy: soThang,
                         giaVe,
+                        ngayBatDau: ngayBatDau || null,
                         ghiChu
                     })
                 });
@@ -2832,6 +2953,11 @@
                                             title="Gia hạn thêm tháng">
                                         <i class="fa-solid fa-calendar-plus"></i> Gia hạn
                                     </button>
+                                    <button class="btn-refresh" style="color:#2563eb; font-weight:600;" 
+                                            onclick="moModalSuaVeThang(${v.id})" 
+                                            title="Chỉnh sửa thông tin vé">
+                                        <i class="fa-solid fa-pen-to-square"></i> Sửa
+                                    </button>
                                     <button class="btn-refresh" style="color:${v.trangThai ? 'var(--amber)' : '#0284c7'};" 
                                             onclick="khoaHoacMoKhoaVeThang(${v.id})" 
                                             title="${v.trangThai ? 'Tạm khóa vé' : 'Mở khóa vé'}">
@@ -2901,6 +3027,122 @@
                     taiDanhSachVeThang();
                 } else {
                     alert(`❌ ${data.thongBao || 'Gia hạn thất bại!'}`);
+                }
+            } catch (e) {
+                alert(`Lỗi kết nối: ${e.message}`);
+            }
+        }
+
+        function moModalSuaVeThang(id) {
+            const v = danhSachVeThangCache.find(x => x.id === id);
+            if (!v) {
+                alert('Không tìm thấy thông tin vé tháng!');
+                return;
+            }
+
+            document.getElementById('inpSuaVeThangId').value = v.id;
+            document.getElementById('inpSuaTheNfc').value = v.theNfcId || '';
+            document.getElementById('inpSuaBienSo').value = v.bienSoXe || '';
+            document.getElementById('inpSuaHoTen').value = v.hoTenChuXe || '';
+            document.getElementById('inpSuaSdt').value = v.soDienThoai || '';
+
+            // Khởi tạo checkboxes loại xe
+            khoiTaoCheckboxLoaiXeSua(danhSachBangGiaCache, v.danhSachLoaiXeIds || [v.loaiXeId]);
+
+            // Hiển thị thời hạn sử dụng hiện tại
+            const batDauStr = v.ngayBatDau ? new Date(v.ngayBatDau).toLocaleDateString('vi-VN') : '---';
+            const hetHanStr = v.ngayHetHan ? new Date(v.ngayHetHan).toLocaleDateString('vi-VN') : '---';
+            const soNgay = v.soNgayConLai !== undefined ? v.soNgayConLai : 0;
+            const lblThoiHan = document.getElementById('lblSuaThoiHanHienTai');
+            if (lblThoiHan) {
+                lblThoiHan.innerHTML = `${batDauStr} → <strong>${hetHanStr}</strong> (Còn ${soNgay} ngày)`;
+            }
+
+            document.getElementById('inpSuaGiaVe').value = v.giaVe || 0;
+            document.getElementById('selSuaTrangThai').value = v.trangThai ? '1' : '0';
+            document.getElementById('inpSuaGhiChu').value = v.ghiChu || '';
+
+            document.getElementById('modalSuaVeThang').classList.add('active');
+        }
+
+        function dongModalSuaVeThang() {
+            document.getElementById('modalSuaVeThang').classList.remove('active');
+        }
+
+        function khoiTaoCheckboxLoaiXeSua(bangGiaList, idsDaChon = [1]) {
+            const box = document.getElementById('boxChonLoaiXeSua');
+            if (!box) return;
+
+            const items = (bangGiaList && bangGiaList.length > 0) ? bangGiaList : [
+                { loaiXeId: 1, loaiXe: { tenLoaiXe: 'Xe máy' }, giaVeThang: 100000 },
+                { loaiXeId: 2, loaiXe: { tenLoaiXe: 'Xe ô tô 4-7 chỗ' }, giaVeThang: 1200000 },
+                { loaiXeId: 3, loaiXe: { tenLoaiXe: 'Xe đạp / Xe điện' }, giaVeThang: 50000 }
+            ];
+
+            box.innerHTML = items.map(b => {
+                const lxId = b.loaiXeId || b.id;
+                const ten = b.loaiXe ? b.loaiXe.tenLoaiXe : (b.tenLoaiXe || `Loại #${lxId}`);
+                const gia = b.giaVeThang !== undefined ? b.giaVeThang : (lxId === 2 ? 1200000 : (lxId === 3 ? 50000 : 100000));
+                const icon = lxId === 2 ? 'fa-car' : (lxId === 3 ? 'fa-bicycle' : 'fa-motorcycle');
+                const isChecked = idsDaChon.includes(lxId) ? 'checked' : '';
+
+                return `
+                    <label class="loai-xe-option-row" style="display: flex !important; flex-direction: row !important; align-items: center !important; justify-content: space-between !important; width: 100% !important; margin-bottom: 0 !important; cursor: pointer;">
+                        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+                            <input type="checkbox" class="chk-loai-xe-sua" value="${lxId}" data-gia="${gia}" data-ten="${ten}" ${isChecked} style="width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; margin: 0;">
+                            <i class="fa-solid ${icon}" style="color: var(--primary); font-size: 16px; width: 22px; text-align: center;"></i>
+                            <strong style="color: #1e293b; font-size: 14px; font-weight: 600;">${ten}</strong>
+                        </div>
+                        <span style="font-weight: 700; color: #0284c7; font-size: 13px; white-space: nowrap; margin-left: 12px; text-align: right;">${gia.toLocaleString()} đ / tháng</span>
+                    </label>
+                `;
+            }).join('');
+        }
+
+        async function luuSuaVeThang() {
+            const id = document.getElementById('inpSuaVeThangId').value;
+            const theNfcId = document.getElementById('inpSuaTheNfc').value.trim();
+            const bienSoXe = document.getElementById('inpSuaBienSo').value.trim().toUpperCase();
+            const hoTenChuXe = document.getElementById('inpSuaHoTen').value.trim();
+            const soDienThoai = document.getElementById('inpSuaSdt').value.trim();
+            const giaVe = parseFloat(document.getElementById('inpSuaGiaVe').value) || 0;
+            const trangThai = document.getElementById('selSuaTrangThai').value === '1';
+            const ghiChu = document.getElementById('inpSuaGhiChu').value.trim();
+
+            const checkboxes = document.querySelectorAll('.chk-loai-xe-sua:checked');
+            const danhSachLoaiXeIds = Array.from(checkboxes).map(c => parseInt(c.value));
+
+            if (!theNfcId) { alert('Mã thẻ NFC không được để trống!'); return; }
+            if (!bienSoXe) { alert('Biển số xe không được để trống!'); return; }
+            if (!hoTenChuXe) { alert('Họ tên chủ xe không được để trống!'); return; }
+            if (danhSachLoaiXeIds.length === 0) { alert('Vui lòng chọn ít nhất 1 loại phương tiện áp dụng!'); return; }
+
+            try {
+                const res = await fetch(`/api/ve-thang/${id}`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({
+                        theNfcId,
+                        bienSoXe,
+                        hoTenChuXe,
+                        soDienThoai,
+                        loaiXeId: danhSachLoaiXeIds[0],
+                        danhSachLoaiXeIds,
+                        giaVe,
+                        trangThai,
+                        ghiChu
+                    })
+                });
+
+                if (res.status === 401) { dangXuatAdmin('Phiên đăng nhập đã hết hạn!'); return; }
+                const data = await res.json();
+
+                if (res.ok) {
+                    alert('🎉 Cập nhật thông tin vé tháng thành công!');
+                    dongModalSuaVeThang();
+                    taiDanhSachVeThang();
+                } else {
+                    alert(`❌ ${data.thongBao || 'Cập nhật thất bại!'}`);
                 }
             } catch (e) {
                 alert(`Lỗi kết nối: ${e.message}`);

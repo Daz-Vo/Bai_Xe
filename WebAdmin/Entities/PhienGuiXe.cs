@@ -61,4 +61,13 @@ public class PhienGuiXe
 
     [Column("ghi_chu")]
     public string? GhiChu { get; set; }
+
+    // Đường dẫn file ảnh chụp lúc vào và lúc ra
+    [MaxLength(500)]
+    [Column("anh_vao")]
+    public string? AnhVao { get; set; }
+
+    [MaxLength(500)]
+    [Column("anh_ra")]
+    public string? AnhRa { get; set; }
 }

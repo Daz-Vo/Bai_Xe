@@ -172,6 +172,19 @@ public class BaiXeDbContext : DbContext
                         EXEC(N'UPDATE dbo.ve_thang SET [danh_sach_loai_xe_ids] = CAST(loai_xe_id AS nvarchar(10));');
                     END;
                 END;
+
+                -- Thêm cột anh_vao và anh_ra vào phien_gui_xe nếu chưa có
+                IF OBJECT_ID(N'[dbo].[phien_gui_xe]') IS NOT NULL
+                BEGIN
+                    IF COL_LENGTH('dbo.phien_gui_xe', 'anh_vao') IS NULL
+                    BEGIN
+                        ALTER TABLE dbo.phien_gui_xe ADD [anh_vao] nvarchar(500) NULL;
+                    END;
+                    IF COL_LENGTH('dbo.phien_gui_xe', 'anh_ra') IS NULL
+                    BEGIN
+                        ALTER TABLE dbo.phien_gui_xe ADD [anh_ra] nvarchar(500) NULL;
+                    END;
+                END;
             ";
             context.Database.ExecuteSqlRaw(sqlInitHistory);
 

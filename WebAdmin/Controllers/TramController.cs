@@ -68,7 +68,8 @@ public class TramController : ControllerBase
             BienSo = bienSoChuan,
             ThoiGianVao = DateTime.UtcNow,
             NhanVienVaoId = dto.NhanVienVaoId,
-            TrangThai = "DangGui"
+            TrangThai = "DangGui",
+            AnhVao = dto.AnhVao
         };
 
         _context.PhienGuiXe.Add(phienMoi);
@@ -80,7 +81,8 @@ public class TramController : ControllerBase
             thongBao = "Cho xe vào thành công!",
             phienGuiXeId = phienMoi.Id,
             bienSo = phienMoi.BienSo,
-            thoiGianVao = phienMoi.ThoiGianVao
+            thoiGianVao = phienMoi.ThoiGianVao,
+            anhVao = phienMoi.AnhVao
         });
     }
 
@@ -110,7 +112,70 @@ public class TramController : ControllerBase
         }
 
         var thoiGianHienTai = DateTime.UtcNow;
-        var soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
+
+        // Kiểm tra vé tháng (ưu tiên mã thẻ, dự phòng theo biển số xe)
+        var veThang = await _context.VeThang
+            .Include(v => v.LoaiXe)
+            .FirstOrDefaultAsync(v => v.TheNfcId == maTheTrim && v.TrangThai);
+
+        if (veThang == null && !string.IsNullOrWhiteSpace(phienGuiXe.BienSo))
+        {
+            var danhSachVeThang = await _context.VeThang
+                .Include(v => v.LoaiXe)
+                .Where(v => v.TrangThai)
+                .ToListAsync();
+
+            veThang = danhSachVeThang.FirstOrDefault(v => v.KhopBienSo(phienGuiXe.BienSo));
+            if (veThang != null && veThang.TheNfcId != maTheTrim)
+            {
+                veThang.TheNfcId = maTheTrim;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        bool laVeThangConHan = false;
+        decimal soTien = 0;
+        string? thongTinVeThang = null;
+
+        if (veThang != null)
+        {
+            var loaiXeList = await _context.LoaiXe.ToDictionaryAsync(x => x.Id, x => x.TenLoaiXe);
+            var tenCacLoaiXe = string.Join(", ", veThang.CacLoaiXeChoPhep.Select(id => loaiXeList.TryGetValue(id, out var name) ? name : $"Loại #{id}"));
+            if (string.IsNullOrWhiteSpace(tenCacLoaiXe)) tenCacLoaiXe = veThang.LoaiXe?.TenLoaiXe ?? "Không xác định";
+
+            bool bienSoHopLe = veThang.KhopBienSo(phienGuiXe.BienSo);
+            bool loaiXeHopLe = veThang.ApDungChoLoaiXe(phienGuiXe.LoaiXeId);
+            bool conHan = veThang.NgayHetHan >= thoiGianHienTai;
+
+            if (!bienSoHopLe)
+            {
+                // Thẻ vé tháng nhưng xe không phải
+                soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
+                thongTinVeThang = $"⚠️ THẺ VÉ THÁNG NHƯNG KHÔNG ĐÚNG XE! (Đăng ký: {veThang.BienSoXe}, xe thực tế: {phienGuiXe.BienSo}) - Thu phí vé vãng lai";
+            }
+            else if (!conHan)
+            {
+                // Vé tháng hết hạn
+                soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
+                thongTinVeThang = $"⚠️ VÉ THÁNG ({tenCacLoaiXe}) ĐÃ HẾT HẠN từ {veThang.NgayHetHan.ToLocalTime():dd/MM/yyyy} - Thu phí vé vãng lai";
+            }
+            else if (!loaiXeHopLe)
+            {
+                soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
+                thongTinVeThang = $"⚠️ Thẻ vé tháng ({tenCacLoaiXe}) không áp dụng cho [{phienGuiXe.LoaiXe?.TenLoaiXe}] - Thu phí vé vãng lai";
+            }
+            else
+            {
+                laVeThangConHan = true;
+                soTien = 0m;
+                thongTinVeThang = $"🎟️ Vé Tháng ({tenCacLoaiXe}): {veThang.HoTenChuXe} (Hạn: {veThang.NgayHetHan.ToLocalTime():dd/MM/yyyy})";
+            }
+        }
+        else
+        {
+            soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
+        }
+
         var tongSoGio = Math.Round((thoiGianHienTai - phienGuiXe.ThoiGianVao).TotalHours, 1);
 
         bool khopBienSo = true;
@@ -132,7 +197,10 @@ public class TramController : ControllerBase
             ThoiGianRa = thoiGianHienTai,
             TongSoGio = tongSoGio,
             SoTien = soTien,
-            TenLoaiXe = phienGuiXe.LoaiXe?.TenLoaiXe ?? "Không xác định"
+            TenLoaiXe = phienGuiXe.LoaiXe?.TenLoaiXe ?? "Không xác định",
+            LaVeThang = laVeThangConHan,
+            ThongTinVeThang = thongTinVeThang,
+            AnhVao = phienGuiXe.AnhVao
         });
     }
 
@@ -162,14 +230,58 @@ public class TramController : ControllerBase
             }
         }
 
-        var bangGia = await _context.BangGia.FirstOrDefaultAsync(b => b.LoaiXeId == phienGuiXe.LoaiXeId);
         var thoiGianRa = DateTime.UtcNow;
-        var soTien = _tinhTienService.TinhTienGuiXe(bangGia ?? new BangGia { GiaCoBan = 5000 }, phienGuiXe.ThoiGianVao, thoiGianRa, "VangLai");
+        decimal soTien = 0;
+
+        // Kiểm tra vé tháng (ưu tiên mã thẻ, dự phòng theo biển số)
+        var veThang = await _context.VeThang
+            .FirstOrDefaultAsync(v => v.TheNfcId == maTheTrim && v.TrangThai);
+
+        if (veThang == null && !string.IsNullOrWhiteSpace(phienGuiXe.BienSo))
+        {
+            var danhSachVeThang = await _context.VeThang
+                .Where(v => v.TrangThai)
+                .ToListAsync();
+
+            veThang = danhSachVeThang.FirstOrDefault(v => v.KhopBienSo(phienGuiXe.BienSo));
+            if (veThang != null && veThang.TheNfcId != maTheTrim)
+            {
+                veThang.TheNfcId = maTheTrim;
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        bool laVeThangHopLe = veThang != null 
+            && veThang.KhopBienSo(phienGuiXe.BienSo) 
+            && veThang.ApDungChoLoaiXe(phienGuiXe.LoaiXeId) 
+            && veThang.NgayHetHan >= thoiGianRa;
+
+        if (laVeThangHopLe)
+        {
+            soTien = 0m; // Vé tháng miễn phí
+        }
+        else
+        {
+            var bangGia = await _context.BangGia.FirstOrDefaultAsync(b => b.LoaiXeId == phienGuiXe.LoaiXeId);
+            soTien = _tinhTienService.TinhTienGuiXe(bangGia ?? new BangGia { GiaCoBan = 5000 }, phienGuiXe.ThoiGianVao, thoiGianRa, "VangLai");
+        }
 
         phienGuiXe.ThoiGianRa = thoiGianRa;
         phienGuiXe.NhanVienRaId = dto.NhanVienRaId;
         phienGuiXe.SoTien = soTien;
         phienGuiXe.TrangThai = "DaRa";
+
+        // Sau khi hoàn thành lượt gửi, xóa luôn ảnh trên ổ cứng để tránh nặng hệ thống
+        if (!string.IsNullOrWhiteSpace(phienGuiXe.AnhVao))
+        {
+            XoaFileAnh(phienGuiXe.AnhVao);
+            phienGuiXe.AnhVao = null;
+        }
+        if (!string.IsNullOrWhiteSpace(phienGuiXe.AnhRa))
+        {
+            XoaFileAnh(phienGuiXe.AnhRa);
+            phienGuiXe.AnhRa = null;
+        }
 
         await _context.SaveChangesAsync();
 
@@ -180,5 +292,28 @@ public class TramController : ControllerBase
             soTien = phienGuiXe.SoTien,
             thoiGianRa = phienGuiXe.ThoiGianRa
         });
+    }
+
+    private static void XoaFileAnh(string? duongDanTuongDoi)
+    {
+        if (string.IsNullOrWhiteSpace(duongDanTuongDoi)) return;
+        try
+        {
+            string webRoot = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot");
+            string fullPath = Path.Combine(webRoot, duongDanTuongDoi.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar));
+            if (System.IO.File.Exists(fullPath))
+            {
+                System.IO.File.Delete(fullPath);
+                var parentDir = Path.GetDirectoryName(fullPath);
+                if (!string.IsNullOrEmpty(parentDir) && Directory.Exists(parentDir))
+                {
+                    if (Directory.GetFiles(parentDir).Length == 0 && Directory.GetDirectories(parentDir).Length == 0)
+                    {
+                        Directory.Delete(parentDir);
+                    }
+                }
+            }
+        }
+        catch { }
     }
 }

@@ -34,6 +34,7 @@ public partial class FormTramKiemSoat : Form
     private string _cheDoLan = "Vao";
     private string _maTheVuaVao = "NFC-TAG-8888";
     private KetQuaTinhTienDto? _ketQuaTinhTienHienTai;
+    private CauHinhCamera _cauHinh = CauHinhCamera.TaiCauHinh();
 
     /// <summary>
     /// Nhân viên đang đăng nhập trực ca tại trạm.
@@ -81,6 +82,7 @@ public partial class FormTramKiemSoat : Form
 
         // Áp dụng loại phương tiện mặc định được thiết lập trong cài đặt
         ApDungLoaiXeMacDinh(cauHinh.LoaiXeMacDinhId);
+        CapNhatPhimTatGiaoDien();
 
         // Khởi động đồng hồ thời gian thực
         dongHoTimer.Start();
@@ -110,6 +112,8 @@ public partial class FormTramKiemSoat : Form
         pnlThaoTacRa.Resize += (s, e) => CapNhatBoCucThaoTacRa();
         pnlLoaiXe.Resize += (s, e) => CanChinhLoaiXe();
         pnlKhungDoiSoat.Resize += (s, e) => CanChinhKhungDoiSoat();
+        pnlKhungBienSoVao.Resize += (s, e) => CanChinhKhungBienSoVao();
+        btnXeKhongBienSoVao.Click += (s, e) => TaoPhieuXeKhongBienSoVao();
         pnlKhungTienPhi.Resize += (s, e) => CanChinhKhungTienPhi();
         this.Resize += (s, e) => { CanChinhViTriTieuDe(); CapNhatBoCucPhai(); };
 
@@ -267,12 +271,13 @@ public partial class FormTramKiemSoat : Form
         using var formCaiDat = new FormCaiDat(_cheDoLan);
         if (formCaiDat.ShowDialog(this) == DialogResult.OK)
         {
-            var cauHinhMoi = CauHinhCamera.TaiCauHinh();
-            if (cauHinhMoi.CheDoLan != _cheDoLan)
+            _cauHinh = CauHinhCamera.TaiCauHinh();
+            if (_cauHinh.CheDoLan != _cheDoLan)
             {
-                ChuyenCheDoLan(cauHinhMoi.CheDoLan, capNhatFileCauHinh: false);
+                ChuyenCheDoLan(_cauHinh.CheDoLan, capNhatFileCauHinh: false);
             }
-            ApDungLoaiXeMacDinh(cauHinhMoi.LoaiXeMacDinhId);
+            ApDungLoaiXeMacDinh(_cauHinh.LoaiXeMacDinhId);
+            CapNhatPhimTatGiaoDien();
         }
 
         // Khởi động lại theo cấu hình mới nhất
@@ -356,8 +361,8 @@ public partial class FormTramKiemSoat : Form
             if (string.IsNullOrWhiteSpace(txtBienSoVao.Text))
             {
                 txtMaTheNfcVao.Text = string.Empty;
-                HienThongBaoVao("⚠️ Chưa có biển số xe! Vui lòng ấn [Phím Cách] hoặc bấm [📸 Chụp] để nhận diện biển số trước khi áp thẻ.", false);
-                HienThongBaoHeThong("⚠️ CHƯA CÓ BIỂN SỐ XE! Vui lòng chụp/nhận diện biển số (Phím Space) trước khi áp thẻ.", LoaiThongBao.CanhBao);
+                HienThongBaoVao($"⚠️ Chưa có biển số xe! Vui lòng ấn [Phím {_cauHinh.PhimChupAnhVao}] hoặc bấm [📸 Chụp] để nhận diện biển số trước khi áp thẻ.", false);
+                HienThongBaoHeThong($"⚠️ CHƯA CÓ BIỂN SỐ XE! Vui lòng chụp/nhận diện biển số (Phím {_cauHinh.PhimChupAnhVao}) trước khi áp thẻ.", LoaiThongBao.CanhBao);
                 try { System.Media.SystemSounds.Exclamation.Play(); } catch { }
                 return;
             }
@@ -453,6 +458,8 @@ public partial class FormTramKiemSoat : Form
             lblBadgeCheDoLan.BackColor = Color.FromArgb(6, 78, 59);
             lblBadgeCheDoLan.ForeColor = Color.FromArgb(52, 211, 153);
 
+            CapNhatBoCucCameraSplit();
+
             pnlThaoTacVao.Visible = true;
             pnlThaoTacVao.BringToFront();
             pnlThaoTacRa.Visible = false;
@@ -468,6 +475,14 @@ public partial class FormTramKiemSoat : Form
             lblBadgeCheDoLan.BackColor = Color.FromArgb(120, 53, 15);
             lblBadgeCheDoLan.ForeColor = Color.FromArgb(253, 230, 138);
 
+            _ketQuaTinhTienHienTai = null;
+            btnChoXeRa.Enabled = false;
+            btnChoXeRa.BackColor = Color.FromArgb(51, 65, 85);
+            btnChoXeRa.ForeColor = Color.FromArgb(148, 163, 184);
+            btnChoXeRa.Cursor = Cursors.No;
+
+            CapNhatBoCucCameraSplit();
+
             pnlThaoTacRa.Visible = true;
             pnlThaoTacRa.BringToFront();
             pnlThaoTacVao.Visible = false;
@@ -479,6 +494,74 @@ public partial class FormTramKiemSoat : Form
         }
 
         CanChinhViTriTieuDe();
+        CapNhatPhimTatGiaoDien();
+    }
+
+    /// <summary>
+    /// Cập nhật bố cục camera:
+    /// - Làn Vào: 1 camera duy nhất chiếm trọn 100% khung hình phía trên.
+    /// - Làn Ra: 2 camera XẾP TRÊN - DƯỚI (Nửa trên: Camera Ra trực tiếp, Nửa dưới: Ảnh xe lúc vào đối soát)
+    /// </summary>
+    private void CapNhatBoCucCameraSplit()
+    {
+        tblCameraSplit.SuspendLayout();
+        try
+        {
+            tblCameraSplit.Controls.Clear();
+            tblCameraSplit.RowStyles.Clear();
+            tblCameraSplit.ColumnStyles.Clear();
+
+            tblCameraSplit.ColumnCount = 1;
+            tblCameraSplit.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+
+            if (_cheDoLan == "Vao")
+            {
+                // Ở Làn Vào: 1 camera live duy nhất chiếm 100% khung hình
+                tblCameraSplit.RowCount = 1;
+                tblCameraSplit.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+
+                pnlAnhVaoWrapper.Visible = false;
+                pnlCamLiveWrapper.Visible = true;
+                tblCameraSplit.Controls.Add(pnlCamLiveWrapper, 0, 0);
+
+                pnlKhungBienSoVao.Visible = true;
+                pnlKhungDoiSoat.Visible = false;
+
+                lblLiveBadge.Text = "● LIVE • Camera Làn Vào";
+                lblLiveBadge.ForeColor = Color.FromArgb(52, 211, 153);
+                CanChinhKhungBienSoVao();
+            }
+            else
+            {
+                // Ở Làn Ra: Xếp TRÊN - DƯỚI (Hàng 0 trên: Camera Ra trực tiếp, Hàng 1 dưới: Ảnh xe lúc vào)
+                tblCameraSplit.RowCount = 2;
+                tblCameraSplit.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+                tblCameraSplit.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+
+                pnlCamLiveWrapper.Visible = true;
+                pnlAnhVaoWrapper.Visible = true;
+
+                // Hàng trên (0): Camera live làn ra
+                tblCameraSplit.Controls.Add(pnlCamLiveWrapper, 0, 0);
+                // Hàng dưới (1): Ảnh xe lúc vào đối soát
+                tblCameraSplit.Controls.Add(pnlAnhVaoWrapper, 0, 1);
+
+                pnlKhungBienSoVao.Visible = false;
+                pnlKhungDoiSoat.Visible = true;
+
+                lblLiveBadge.Text = "● LIVE • Camera Làn Ra";
+                lblLiveBadge.ForeColor = Color.FromArgb(251, 191, 36);
+                DatAnhVaoMacDinhCho();
+                CanChinhKhungDoiSoat();
+            }
+
+            tblCameraSplit.BringToFront();
+        }
+        catch { }
+        finally
+        {
+            tblCameraSplit.ResumeLayout();
+        }
     }
 
     /// <summary>
@@ -508,21 +591,38 @@ public partial class FormTramKiemSoat : Form
         int dsW = pnlKhungDoiSoat.ClientSize.Width;
         int colW = Math.Max(140, (dsW - 24 - 16) / 2);
 
-        lblTieuDeBienSoGoc.Location = new Point(12, 10);
+        lblTieuDeBienSoGoc.Location = new Point(12, 8);
         lblBienSoDoiSoat.Location = new Point(12, 30);
-        lblBienSoDoiSoat.Width = colW;
-        lblGioVaoDoiSoat.Location = new Point(12, 62);
+        lblBienSoDoiSoat.Size = new Size(colW, 44);
+        lblGioVaoDoiSoat.Location = new Point(12, 78);
 
         int col2X = 12 + colW + 16;
-        lblTieuDeCameraRa.Location = new Point(col2X, 10);
+        lblTieuDeCameraRa.Location = new Point(col2X, 8);
         txtBienSoRaDoiSoat.Location = new Point(col2X, 30);
-        txtBienSoRaDoiSoat.Width = colW;
-        lblGioRaDoiSoat.Location = new Point(col2X, 62);
+        txtBienSoRaDoiSoat.Size = new Size(colW, 43);
+        lblGioRaDoiSoat.Location = new Point(col2X, 78);
 
-        btnGiaLapSaiBienSo.Location = new Point(dsW - 12 - btnGiaLapSaiBienSo.Width, 8);
+        btnGiaLapSaiBienSo.Location = new Point(dsW - 12 - btnGiaLapSaiBienSo.Width, 6);
 
-        lblTrangThaiKhop.Location = new Point(12, 85);
-        lblTrangThaiKhop.Width = dsW - 24;
+        lblTrangThaiKhop.Location = new Point(12, 102);
+        lblTrangThaiKhop.Size = new Size(dsW - 24, 36);
+    }
+
+    private void CanChinhKhungBienSoVao()
+    {
+        if (pnlKhungBienSoVao.ClientSize.Width <= 0) return;
+        int w = pnlKhungBienSoVao.ClientSize.Width;
+        lblNhanBienSoVao.Location = new Point(12, 6);
+
+        int btnWidth = 155;
+        btnXeKhongBienSoVao.Size = new Size(btnWidth, 44);
+        btnXeKhongBienSoVao.Location = new Point(w - 12 - btnWidth, 28);
+
+        btnChupBienSoVao.Size = new Size(btnWidth, 44);
+        btnChupBienSoVao.Location = new Point(btnXeKhongBienSoVao.Left - 10 - btnWidth, 28);
+
+        txtBienSoVao.Location = new Point(12, 28);
+        txtBienSoVao.Size = new Size(Math.Max(100, btnChupBienSoVao.Left - 10 - 12), 43);
     }
 
     private void CanChinhKhungTienPhi()
@@ -545,15 +645,14 @@ public partial class FormTramKiemSoat : Form
             pnlLoaiXe.Width = w;
             CanChinhLoaiXe();
 
-            btnChupBienSoVao.Location = new Point(pnlThaoTacVao.ClientSize.Width - 14 - btnChupBienSoVao.Width, 181);
-            txtBienSoVao.Width = Math.Max(100, btnChupBienSoVao.Left - 10 - 14);
-
             txtMaTheNfcVao.Width = w;
             lblThongBaoVao.Width = w;
             dgvLichSuVao.Width = w;
 
             int hGrid = pnlThaoTacVao.ClientSize.Height - dgvLichSuVao.Top - 14;
             if (hGrid > 60) dgvLichSuVao.Height = hGrid;
+
+            CanChinhKhungBienSoVao();
         }
         catch { }
         finally { pnlThaoTacVao.ResumeLayout(); }
@@ -567,8 +666,6 @@ public partial class FormTramKiemSoat : Form
         {
             int w = pnlThaoTacRa.ClientSize.Width - 28;
             txtMaTheNfcRa.Width = w;
-            pnlKhungDoiSoat.Width = w;
-            CanChinhKhungDoiSoat();
 
             pnlKhungTienPhi.Width = w;
             CanChinhKhungTienPhi();
@@ -579,6 +676,8 @@ public partial class FormTramKiemSoat : Form
 
             int hGridRa = pnlThaoTacRa.ClientSize.Height - dgvLichSuRa.Top - 14;
             if (hGridRa > 60) dgvLichSuRa.Height = hGridRa;
+
+            CanChinhKhungDoiSoat();
         }
         catch { }
         finally { pnlThaoTacRa.ResumeLayout(); }
@@ -768,10 +867,13 @@ public partial class FormTramKiemSoat : Form
                 return true;
             }
 
-            // C. Ở Làn Ra: phím Enter xác nhận cho xe ra
+            // C. Ở Làn Ra: phím Enter xác nhận cho xe ra (chỉ khi có phiếu hợp lệ và nút đang bật)
             if (_cheDoLan == "Ra")
             {
-                btnChoXeRa_Click(this, EventArgs.Empty);
+                if (btnChoXeRa.Enabled && _ketQuaTinhTienHienTai != null)
+                {
+                    btnChoXeRa_Click(this, EventArgs.Empty);
+                }
                 return true;
             }
 
@@ -779,13 +881,13 @@ public partial class FormTramKiemSoat : Form
             return true;
         }
 
-        // 2. Phím tắt chụp ảnh nhận diện biển số xe: Phím Cách (Space) hoặc F3
-        if (keyCode == Keys.Space || keyCode == Keys.F3)
+        // 2. Phím tắt chụp ảnh nhận diện biển số xe: Phím được cấu hình (hoặc Space / F3 nếu phím là Space)
+        if (keyCode == _cauHinh.KeyChupAnhVao || (keyCode == Keys.Space && _cauHinh.KeyChupAnhVao == Keys.Space) || keyCode == Keys.F3)
         {
             if (_cheDoLan == "Vao")
             {
-                // Nếu không đang gõ text trong ô biển số hoặc nếu bấm phím F3
-                if (!txtBienSoVao.Focused || keyCode == Keys.F3)
+                // Nếu không đang gõ text trong ô biển số hoặc nếu bấm phím F3 / phím tắt khác Space
+                if (!txtBienSoVao.Focused || keyCode == Keys.F3 || keyCode != Keys.Space)
                 {
                     _ = ChupAnhVaNhanDienBienSoVaoAsync();
                     return true;
@@ -816,15 +918,20 @@ public partial class FormTramKiemSoat : Form
             return true;
         }
 
-        // 3. Xử lý các phím chức năng khác
+        // 3. Xử lý các phím chức năng khác theo cấu hình phím tắt
         if (_cheDoLan == "Vao")
         {
-            if (keyCode == Keys.Escape)
+            if (keyCode == _cauHinh.KeyXeKhongBienSo)
+            {
+                TaoPhieuXeKhongBienSoVao();
+                return true;
+            }
+            if (keyCode == _cauHinh.KeyHuyPhieuVao)
             {
                 HuyPhieuTamVao();
                 return true;
             }
-            if (keyCode == Keys.F2)
+            if (keyCode == _cauHinh.KeyLuuPhieuVao)
             {
                 _ = LuuPhieuVaoCsdlAsync();
                 return true;
@@ -832,14 +939,47 @@ public partial class FormTramKiemSoat : Form
         }
         else if (_cheDoLan == "Ra")
         {
-            if (keyCode == Keys.F9)
+            if (keyCode == _cauHinh.KeyChoXeRa)
             {
-                btnChoXeRa_Click(this, EventArgs.Empty);
+                if (btnChoXeRa.Enabled && _ketQuaTinhTienHienTai != null)
+                {
+                    btnChoXeRa_Click(this, EventArgs.Empty);
+                }
+                return true;
+            }
+            if (keyCode == _cauHinh.KeyXuLyMatThe)
+            {
+                _ = MoGiaoDienXuLyMatTheAsync();
                 return true;
             }
         }
 
         return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    /// <summary>
+    /// Cập nhật hiển thị phím tắt trên giao diện (nút bấm, tooltip, thông báo)
+    /// </summary>
+    public void CapNhatPhimTatGiaoDien()
+    {
+        if (this.InvokeRequired)
+        {
+            this.BeginInvoke(new Action(CapNhatPhimTatGiaoDien));
+            return;
+        }
+
+        btnChoXeRa.Text = $"💰 XÁC NHẬN THU TIỀN && CHO XE RA (Enter / {_cauHinh.PhimChoXeRa})";
+        btnChupBienSoVao.Text = $"📸 Chụp ({_cauHinh.PhimChupAnhVao})";
+        btnXeKhongBienSoVao.Text = $"🚲 Không biển ({_cauHinh.PhimXeKhongBienSo})";
+        var tip = new ToolTip();
+        tip.SetToolTip(btnChupBienSoVao, $"Chụp ảnh && Quét AI biển số xe ({_cauHinh.PhimChupAnhVao})");
+        tip.SetToolTip(btnXeKhongBienSoVao, $"Tạo phiếu xe đạp / xe không biển số ({_cauHinh.PhimXeKhongBienSo})");
+        tip.SetToolTip(btnChoXeRa, $"Xác nhận thu tiền && Cho xe ra ({_cauHinh.PhimChoXeRa} hoặc Enter)");
+
+        if (_cheDoLan == "Vao" && string.IsNullOrWhiteSpace(txtBienSoVao.Text))
+        {
+            HienThongBaoVao($"Trạng thái: Sẵn sàng kiểm soát xe vào (Ấn Phím {_cauHinh.PhimChupAnhVao} để chụp ảnh)", LoaiThongBao.BinhThuong);
+        }
     }
 
     #endregion

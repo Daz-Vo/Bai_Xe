@@ -19,6 +19,7 @@ public class KetQuaXeVaoDto
     public Guid PhienGuiXeId { get; set; }
     public string BienSo { get; set; } = string.Empty;
     public DateTime ThoiGianVao { get; set; }
+    public string? AnhVao { get; set; }
 }
 
 public class KetQuaXeRaDto
@@ -167,25 +168,11 @@ public class TramKiemSoatDbService
         try
         {
             using var context = TaoDbContext();
-            var dauNgayUtc = DateTime.Today.ToUniversalTime();
+            var dauNgayUtc = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local).ToUniversalTime();
 
-            var queryHomNay = context.PhienGuiXe
-                .Include(p => p.LoaiXe)
-                .Where(p => p.ThoiGianVao >= dauNgayUtc);
-
-            var countHomNay = await queryHomNay.CountAsync();
-            if (countHomNay > 0)
-            {
-                return await queryHomNay
-                    .OrderByDescending(p => p.ThoiGianVao)
-                    .Skip(boQua)
-                    .Take(soLuong)
-                    .ToListAsync();
-            }
-
-            // Fallback nếu hôm nay chưa có lượt xe nào (chế độ kiểm thử/dữ liệu cũ)
             return await context.PhienGuiXe
                 .Include(p => p.LoaiXe)
+                .Where(p => p.ThoiGianVao >= dauNgayUtc)
                 .OrderByDescending(p => p.ThoiGianVao)
                 .Skip(boQua)
                 .Take(soLuong)
@@ -193,7 +180,7 @@ public class TramKiemSoatDbService
         }
         catch
         {
-            return new List<PhienGuiXe>();
+            return [];
         }
     }
 
@@ -205,26 +192,11 @@ public class TramKiemSoatDbService
         try
         {
             using var context = TaoDbContext();
-            var dauNgayUtc = DateTime.Today.ToUniversalTime();
+            var dauNgayUtc = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local).ToUniversalTime();
 
-            var queryHomNay = context.PhienGuiXe
-                .Include(p => p.LoaiXe)
-                .Where(p => p.TrangThai == "DaRa" && p.ThoiGianRa != null && p.ThoiGianRa >= dauNgayUtc);
-
-            var countHomNay = await queryHomNay.CountAsync();
-            if (countHomNay > 0)
-            {
-                return await queryHomNay
-                    .OrderByDescending(p => p.ThoiGianRa)
-                    .Skip(boQua)
-                    .Take(soLuong)
-                    .ToListAsync();
-            }
-
-            // Fallback nếu hôm nay chưa có lượt xe nào (chế độ kiểm thử/dữ liệu cũ)
             return await context.PhienGuiXe
                 .Include(p => p.LoaiXe)
-                .Where(p => p.TrangThai == "DaRa" && p.ThoiGianRa != null)
+                .Where(p => p.TrangThai == "DaRa" && p.ThoiGianRa != null && p.ThoiGianRa >= dauNgayUtc)
                 .OrderByDescending(p => p.ThoiGianRa)
                 .Skip(boQua)
                 .Take(soLuong)
@@ -232,7 +204,7 @@ public class TramKiemSoatDbService
         }
         catch
         {
-            return new List<PhienGuiXe>();
+            return [];
         }
     }
 
@@ -346,10 +318,26 @@ public class TramKiemSoatDbService
             throw new Exception($"Thẻ NFC [{maTheTrim}] ĐANG ĐƯỢC DÙNG cho xe [{phienThe.BienSo}] (vào {gioVao}) chưa ra!");
         }
 
-        // Kiểm tra xem thẻ này có đăng ký vé tháng hay không
+        // Kiểm tra xem thẻ này có đăng ký vé tháng hay không (ưu tiên theo mã thẻ, dự phòng theo biển số xe)
         var veThangVao = await context.VeThang
             .Include(v => v.LoaiXe)
             .FirstOrDefaultAsync(v => v.TheNfcId == maTheTrim && v.TrangThai);
+
+        if (veThangVao == null)
+        {
+            var danhSachVeThang = await context.VeThang
+                .Include(v => v.LoaiXe)
+                .Where(v => v.TrangThai)
+                .ToListAsync();
+
+            veThangVao = danhSachVeThang.FirstOrDefault(v => v.KhopBienSo(bienSoChuan));
+            if (veThangVao != null && veThangVao.TheNfcId != maTheTrim)
+            {
+                // Tự động đồng bộ mã thẻ chuẩn vừa quẹt vào vé tháng
+                veThangVao.TheNfcId = maTheTrim;
+                await context.SaveChangesAsync();
+            }
+        }
 
         string thongBaoVao = "Cho xe vào thành công!";
         if (veThangVao != null)
@@ -358,14 +346,20 @@ public class TramKiemSoatDbService
             var tenCacLoaiXe = string.Join(", ", veThangVao.CacLoaiXeChoPhep.Select(id => loaiXeList.TryGetValue(id, out var name) ? name : $"Loại #{id}"));
             if (string.IsNullOrWhiteSpace(tenCacLoaiXe)) tenCacLoaiXe = veThangVao.LoaiXe?.TenLoaiXe ?? "Không xác định";
 
+            bool bienSoHopLe = veThangVao.KhopBienSo(bienSoChuan);
             bool loaiXeHopLe = veThangVao.ApDungChoLoaiXe(dto.LoaiXeId);
+            bool conHan = veThangVao.NgayHetHan >= DateTime.UtcNow;
 
-            if (!loaiXeHopLe)
+            if (!bienSoHopLe)
+            {
+                thongBaoVao = $"⚠️ Thẻ vé tháng ({tenCacLoaiXe}) nhưng KHÔNG ĐÚNG BIỂN SỐ XE! (Đăng ký: {veThangVao.BienSoXe}, xe vào: {bienSoChuan}). Ghi nhận vé vãng lai.";
+            }
+            else if (!loaiXeHopLe)
             {
                 var tenXeHienTai = loaiXeList.TryGetValue(dto.LoaiXeId, out var nameXe) ? nameXe : "phương tiện này";
                 thongBaoVao = $"⚠️ Thẻ vé tháng ({tenCacLoaiXe}) KHÔNG ÁP DỤNG cho [{tenXeHienTai}]! Tính vé vãng lai.";
             }
-            else if (veThangVao.NgayHetHan >= DateTime.UtcNow)
+            else if (conHan)
             {
                 var soNgay = (int)Math.Ceiling((veThangVao.NgayHetHan - DateTime.UtcNow).TotalDays);
                 thongBaoVao = $"🎟️ VÉ THÁNG ({tenCacLoaiXe}): {veThangVao.HoTenChuXe} • Hạn còn {soNgay} ngày (đến {veThangVao.NgayHetHan.ToLocalTime():dd/MM/yyyy})";
@@ -384,7 +378,8 @@ public class TramKiemSoatDbService
             BienSo = bienSoChuan,
             ThoiGianVao = DateTime.UtcNow,
             NhanVienVaoId = dto.NhanVienVaoId,
-            TrangThai = "DangGui"
+            TrangThai = "DangGui",
+            AnhVao = dto.AnhVao
         };
 
         context.PhienGuiXe.Add(phienMoi);
@@ -396,7 +391,8 @@ public class TramKiemSoatDbService
             ThongBao = thongBaoVao,
             PhienGuiXeId = phienMoi.Id,
             BienSo = phienMoi.BienSo,
-            ThoiGianVao = phienMoi.ThoiGianVao
+            ThoiGianVao = phienMoi.ThoiGianVao,
+            AnhVao = phienMoi.AnhVao
         };
     }
 
@@ -428,10 +424,25 @@ public class TramKiemSoatDbService
 
         var thoiGianHienTai = DateTime.UtcNow;
 
-        // Kiểm tra xem thẻ có phải là Vé Tháng còn hạn hay không
+        // Kiểm tra xem thẻ có phải là Vé Tháng còn hạn hay không (ưu tiên theo mã thẻ, dự phòng theo biển số)
         var veThang = await context.VeThang
             .Include(v => v.LoaiXe)
             .FirstOrDefaultAsync(v => v.TheNfcId == maTheTrim && v.TrangThai);
+
+        if (veThang == null && !string.IsNullOrWhiteSpace(phienGuiXe.BienSo))
+        {
+            var danhSachVeThang = await context.VeThang
+                .Include(v => v.LoaiXe)
+                .Where(v => v.TrangThai)
+                .ToListAsync();
+
+            veThang = danhSachVeThang.FirstOrDefault(v => v.KhopBienSo(phienGuiXe.BienSo));
+            if (veThang != null && veThang.TheNfcId != maTheTrim)
+            {
+                veThang.TheNfcId = maTheTrim;
+                await context.SaveChangesAsync();
+            }
+        }
 
         bool laVeThangConHan = false;
         decimal soTien = 0;
@@ -443,23 +454,34 @@ public class TramKiemSoatDbService
             var tenCacLoaiXe = string.Join(", ", veThang.CacLoaiXeChoPhep.Select(id => loaiXeList.TryGetValue(id, out var name) ? name : $"Loại #{id}"));
             if (string.IsNullOrWhiteSpace(tenCacLoaiXe)) tenCacLoaiXe = veThang.LoaiXe?.TenLoaiXe ?? "Không xác định";
 
+            bool bienSoHopLe = veThang.KhopBienSo(phienGuiXe.BienSo);
             bool loaiXeHopLe = veThang.ApDungChoLoaiXe(phienGuiXe.LoaiXeId);
+            bool conHan = veThang.NgayHetHan >= thoiGianHienTai;
 
-            if (!loaiXeHopLe)
+            if (!bienSoHopLe)
             {
+                // Thẻ vé tháng nhưng xe thực tế không khớp với đăng ký: Vẫn tính tiền vé vãng lai & Cảnh báo
                 soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
-                thongTinVeThang = $"⚠️ Thẻ vé tháng ({tenCacLoaiXe}) không áp dụng cho [{phienGuiXe.LoaiXe?.TenLoaiXe}] - Tính vé vãng lai";
+                thongTinVeThang = $"⚠️ THẺ VÉ THÁNG NHƯNG KHÔNG ĐÚNG XE! (Đăng ký: {veThang.BienSoXe}, xe thực tế: {phienGuiXe.BienSo}) - Thu phí vé vãng lai";
             }
-            else if (veThang.NgayHetHan >= thoiGianHienTai)
+            else if (!conHan)
             {
-                laVeThangConHan = true;
-                soTien = 0m; // Vé tháng miễn phí lượt gửi
-                thongTinVeThang = $"🎟️ Vé Tháng ({tenCacLoaiXe}): {veThang.HoTenChuXe} (Hạn: {veThang.NgayHetHan.ToLocalTime():dd/MM/yyyy})";
+                // Vé tháng đã hết hạn: Vẫn tính tiền vé vãng lai & Cảnh báo hết hạn
+                soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
+                thongTinVeThang = $"⚠️ VÉ THÁNG ({tenCacLoaiXe}) ĐÃ HẾT HẠN từ {veThang.NgayHetHan.ToLocalTime():dd/MM/yyyy} - Thu phí vé vãng lai";
+            }
+            else if (!loaiXeHopLe)
+            {
+                // Loại xe không được áp dụng
+                soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
+                thongTinVeThang = $"⚠️ Thẻ vé tháng ({tenCacLoaiXe}) không áp dụng cho [{phienGuiXe.LoaiXe?.TenLoaiXe}] - Thu phí vé vãng lai";
             }
             else
             {
-                soTien = _tinhTienService.TinhTienGuiXe(bangGia, phienGuiXe.ThoiGianVao, thoiGianHienTai, "VangLai");
-                thongTinVeThang = $"⚠️ Vé tháng ({tenCacLoaiXe}) HẾT HẠN ({veThang.NgayHetHan.ToLocalTime():dd/MM/yyyy}) - Tính vé vãng lai";
+                // Hợp lệ tuyệt đối: Miễn phí vé tháng
+                laVeThangConHan = true;
+                soTien = 0m;
+                thongTinVeThang = $"🎟️ Vé Tháng ({tenCacLoaiXe}): {veThang.HoTenChuXe} (Hạn: {veThang.NgayHetHan.ToLocalTime():dd/MM/yyyy})";
             }
         }
         else
@@ -490,7 +512,8 @@ public class TramKiemSoatDbService
             SoTien = soTien,
             TenLoaiXe = phienGuiXe.LoaiXe?.TenLoaiXe ?? "Không xác định",
             LaVeThang = laVeThangConHan,
-            ThongTinVeThang = thongTinVeThang
+            ThongTinVeThang = thongTinVeThang,
+            AnhVao = phienGuiXe.AnhVao
         };
     }
 
@@ -524,11 +547,30 @@ public class TramKiemSoatDbService
         var thoiGianRa = DateTime.UtcNow;
         decimal soTien = 0;
 
-        // 1. Kiểm tra xem thẻ này có phải là Vé Tháng còn hạn hay không
+        // 1. Kiểm tra xem thẻ này có phải là Vé Tháng còn hạn hay không (ưu tiên theo mã thẻ, dự phòng theo biển số)
         var veThang = await context.VeThang
             .FirstOrDefaultAsync(v => v.TheNfcId == maTheTrim && v.TrangThai);
 
-        if (veThang != null && veThang.ApDungChoLoaiXe(phienGuiXe.LoaiXeId) && veThang.NgayHetHan >= thoiGianRa)
+        if (veThang == null && !string.IsNullOrWhiteSpace(phienGuiXe.BienSo))
+        {
+            var danhSachVeThang = await context.VeThang
+                .Where(v => v.TrangThai)
+                .ToListAsync();
+
+            veThang = danhSachVeThang.FirstOrDefault(v => v.KhopBienSo(phienGuiXe.BienSo));
+            if (veThang != null && veThang.TheNfcId != maTheTrim)
+            {
+                veThang.TheNfcId = maTheTrim;
+                await context.SaveChangesAsync();
+            }
+        }
+
+        bool laVeThangHopLe = veThang != null 
+            && veThang.KhopBienSo(phienGuiXe.BienSo) 
+            && veThang.ApDungChoLoaiXe(phienGuiXe.LoaiXeId) 
+            && veThang.NgayHetHan >= thoiGianRa;
+
+        if (laVeThangHopLe)
         {
             soTien = 0m; // Vé tháng miễn phí lượt gửi
         }
@@ -542,6 +584,18 @@ public class TramKiemSoatDbService
         phienGuiXe.NhanVienRaId = dto.NhanVienRaId;
         phienGuiXe.SoTien = soTien;
         phienGuiXe.TrangThai = "DaRa";
+
+        // Sau khi hoàn thành lượt gửi, xóa luôn ảnh trên ổ cứng để tránh nặng hệ thống
+        if (!string.IsNullOrWhiteSpace(phienGuiXe.AnhVao))
+        {
+            HinhAnhXeHelper.XoaAnhXe(phienGuiXe.AnhVao);
+            phienGuiXe.AnhVao = null;
+        }
+        if (!string.IsNullOrWhiteSpace(phienGuiXe.AnhRa))
+        {
+            HinhAnhXeHelper.XoaAnhXe(phienGuiXe.AnhRa);
+            phienGuiXe.AnhRa = null;
+        }
 
         await context.SaveChangesAsync();
 
@@ -579,6 +633,13 @@ public class TramKiemSoatDbService
         phien.SoTien = tongTien;
         phien.TrangThai = "DaRa";
         phien.GhiChu = $"[MẤT THẺ {phien.TheNfcId}] Phí gửi: {phiGui:N0}đ + Đền bù thẻ: {phiDenBu:N0}đ. {ghiChu}".Trim();
+
+        // Xóa ảnh lúc vào khi xử lý xong lượt gửi
+        if (!string.IsNullOrWhiteSpace(phien.AnhVao))
+        {
+            HinhAnhXeHelper.XoaAnhXe(phien.AnhVao);
+            phien.AnhVao = null;
+        }
 
         // Tạm khóa thẻ nếu có vé tháng
         var veThang = await context.VeThang.FirstOrDefaultAsync(v => v.TheNfcId == phien.TheNfcId);
@@ -625,13 +686,13 @@ public class TramKiemSoatDbService
     public async Task<ThongKeCaTrucDto> LayThongKeCaTruc()
     {
         using var context = TaoDbContext();
-        var homNay = DateTime.UtcNow.Date;
+        var dauNgayUtc = DateTime.SpecifyKind(DateTime.Today, DateTimeKind.Local).ToUniversalTime();
 
         var xeDangGui = await context.PhienGuiXe.CountAsync(p => p.TrangThai == "DangGui");
-        var xeVaoHomNay = await context.PhienGuiXe.CountAsync(p => p.ThoiGianVao >= homNay);
-        var xeRaHomNay = await context.PhienGuiXe.CountAsync(p => p.ThoiGianRa >= homNay && p.TrangThai == "DaRa");
+        var xeVaoHomNay = await context.PhienGuiXe.CountAsync(p => p.ThoiGianVao >= dauNgayUtc);
+        var xeRaHomNay = await context.PhienGuiXe.CountAsync(p => p.ThoiGianRa >= dauNgayUtc && p.TrangThai == "DaRa");
         var doanhThuHomNay = await context.PhienGuiXe
-            .Where(p => p.ThoiGianRa >= homNay && p.TrangThai == "DaRa")
+            .Where(p => p.ThoiGianRa >= dauNgayUtc && p.TrangThai == "DaRa")
             .SumAsync(p => (decimal?)p.SoTien) ?? 0;
 
         return new ThongKeCaTrucDto
