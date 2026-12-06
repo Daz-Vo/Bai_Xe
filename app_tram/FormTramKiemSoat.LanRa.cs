@@ -21,6 +21,7 @@ public partial class FormTramKiemSoat
     private bool _dangTaiThemRa = false;
     private bool _hetDuLieuRa = false;
     private bool _daCauHinhCotRa = false;
+    private bool _chonChuyenKhoan = false;
     private const int SO_LUONG_TRANG_RA = 20;
 
     private void KhoiTaoSuKienLanRa()
@@ -28,6 +29,14 @@ public partial class FormTramKiemSoat
         txtBienSoRaDoiSoat.TextChanged += txtBienSoRaDoiSoat_TextChanged;
         btnGiaLapSaiBienSo.Click += btnGiaLapSaiBienSo_Click;
         picAnhXeVao.DoubleClick += (s, e) => XemAnhXeVaoPhongTo();
+
+        btnTienMat.Click += (s, e) => ChonPhuongThucThanhToan(chuyenKhoan: false);
+        btnChuyenKhoan.Click += (s, e) =>
+        {
+            ChonPhuongThucThanhToan(chuyenKhoan: true);
+            MoFormQrChuyenKhoan();
+        };
+        CapNhatGiaoDienPhuongThucThanhToan();
 
         dgvLichSuRa.DataSource = _danhSachLichSuRa;
         CauHinhCotDgvRa();
@@ -118,6 +127,7 @@ public partial class FormTramKiemSoat
             });
 
             _ketQuaTinhTienHienTai = ketQua;
+            ChonPhuongThucThanhToan(chuyenKhoan: false);
 
             if (ketQua != null)
             {
@@ -286,6 +296,7 @@ public partial class FormTramKiemSoat
 
             var ketQuaTinhTien = _ketQuaTinhTienHienTai;
             _ketQuaTinhTienHienTai = null;
+            ChonPhuongThucThanhToan(chuyenKhoan: false);
             VoHieuHoaNutChoXeRa();
 
             lblTrangThaiKhop.Text = "Đang chờ áp thẻ NFC để đối soát...";
@@ -327,6 +338,90 @@ public partial class FormTramKiemSoat
             {
                 btnChoXeRa.Enabled = true;
             }
+        }
+    }
+
+    private void ChonPhuongThucThanhToan(bool chuyenKhoan)
+    {
+        _chonChuyenKhoan = chuyenKhoan;
+        CapNhatGiaoDienPhuongThucThanhToan();
+    }
+
+    /// <summary>
+    /// Cập nhật màu sắc dịu mắt, độ tương phản cao giữa Tiền mặt và Chuyển khoản (QR)
+    /// </summary>
+    private void CapNhatGiaoDienPhuongThucThanhToan()
+    {
+        if (!_chonChuyenKhoan)
+        {
+            btnTienMat.Text = "✓ 💵 Tiền mặt";
+            btnTienMat.BackColor = Color.FromArgb(6, 95, 70);
+            btnTienMat.ForeColor = Color.FromArgb(236, 253, 245);
+            btnTienMat.FlatAppearance.BorderColor = Color.FromArgb(16, 185, 129);
+            btnTienMat.FlatAppearance.MouseOverBackColor = Color.FromArgb(4, 120, 87);
+            btnTienMat.FlatAppearance.MouseDownBackColor = Color.FromArgb(6, 78, 59);
+
+            btnChuyenKhoan.Text = "🏦 Chuyển khoản (QR)";
+            btnChuyenKhoan.BackColor = Color.FromArgb(30, 41, 59);
+            btnChuyenKhoan.ForeColor = Color.FromArgb(148, 163, 184);
+            btnChuyenKhoan.FlatAppearance.BorderColor = Color.FromArgb(51, 65, 85);
+            btnChuyenKhoan.FlatAppearance.MouseOverBackColor = Color.FromArgb(51, 65, 85);
+            btnChuyenKhoan.FlatAppearance.MouseDownBackColor = Color.FromArgb(12, 74, 110);
+        }
+        else
+        {
+            btnChuyenKhoan.Text = "✓ 🏦 Chuyển khoản (QR)";
+            btnChuyenKhoan.BackColor = Color.FromArgb(12, 74, 110);
+            btnChuyenKhoan.ForeColor = Color.FromArgb(240, 249, 255);
+            btnChuyenKhoan.FlatAppearance.BorderColor = Color.FromArgb(56, 189, 248);
+            btnChuyenKhoan.FlatAppearance.MouseOverBackColor = Color.FromArgb(7, 89, 133);
+            btnChuyenKhoan.FlatAppearance.MouseDownBackColor = Color.FromArgb(8, 47, 73);
+
+            btnTienMat.Text = "💵 Tiền mặt";
+            btnTienMat.BackColor = Color.FromArgb(30, 41, 59);
+            btnTienMat.ForeColor = Color.FromArgb(148, 163, 184);
+            btnTienMat.FlatAppearance.BorderColor = Color.FromArgb(51, 65, 85);
+            btnTienMat.FlatAppearance.MouseOverBackColor = Color.FromArgb(51, 65, 85);
+            btnTienMat.FlatAppearance.MouseDownBackColor = Color.FromArgb(6, 95, 70);
+        }
+    }
+
+    private void MoFormQrChuyenKhoan()
+    {
+        _cauHinh = CauHinhCamera.TaiCauHinh();
+        if (string.IsNullOrWhiteSpace(_cauHinh.SoTaiKhoan) || string.IsNullOrWhiteSpace(_cauHinh.NganHangBin))
+        {
+            MessageBox.Show(
+                "Chưa cấu hình tài khoản ngân hàng nhận chuyển khoản!\nVui lòng vào [⚙️ Cài đặt → 🏦 Tài khoản ngân hàng] để thiết lập Số tài khoản.",
+                "Chưa có tài khoản ngân hàng",
+                MessageBoxButtons.OK,
+                MessageBoxIcon.Warning);
+            ChonPhuongThucThanhToan(chuyenKhoan: false);
+            return;
+        }
+
+        decimal soTien = (_ketQuaTinhTienHienTai != null && !_ketQuaTinhTienHienTai.LaVeThang)
+            ? _ketQuaTinhTienHienTai.SoTien
+            : 0;
+        string? bienSo = _ketQuaTinhTienHienTai?.BienSo;
+        string noiDung = string.IsNullOrWhiteSpace(bienSo)
+            ? "THANH TOAN GUI XE"
+            : $"GUI XE {bienSo}";
+        bool choPhepXacNhan = _ketQuaTinhTienHienTai != null && btnChoXeRa.Enabled;
+
+        using var frmQr = new FormThanhToanQr(
+            _cauHinh.NganHangTen,
+            _cauHinh.NganHangBin,
+            _cauHinh.SoTaiKhoan,
+            _cauHinh.TenChuTaiKhoan,
+            soTien,
+            noiDung,
+            bienSo,
+            choPhepXacNhan);
+
+        if (frmQr.ShowDialog(this) == DialogResult.Yes && btnChoXeRa.Enabled && _ketQuaTinhTienHienTai != null)
+        {
+            btnChoXeRa_Click(this, EventArgs.Empty);
         }
     }
 

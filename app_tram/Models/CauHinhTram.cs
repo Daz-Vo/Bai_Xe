@@ -42,6 +42,13 @@ public class CauHinhTram
     public bool DungRtspRa { get; set; } = false;
     public bool TatCamRa { get; set; } = false;
 
+    // ─── CẤU HÌNH TÀI KHOẢN NGÂN HÀNG (VIETQR LÀN RA) ───
+    public string NganHangMa { get; set; } = "MB";
+    public string NganHangBin { get; set; } = "970422";
+    public string NganHangTen { get; set; } = "MB Bank (Ngân hàng Quân Đội)";
+    public string SoTaiKhoan { get; set; } = "";
+    public string TenChuTaiKhoan { get; set; } = "";
+
     // ─── CẤU HÌNH PHÍM TẮT THAO TÁC ───
     public string PhimChupAnhVao { get; set; } = "Space";       // Phím chụp & quét AI biển số (Làn Vào)
     public string PhimXeKhongBienSo { get; set; } = "F4";        // Phím tạo phiếu xe không biển số / xe đạp (Làn Vào)

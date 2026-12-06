@@ -82,6 +82,7 @@ public partial class FormCaiDat : Form
         NapDuLieuCameraTheoLan(lanHienTai);
         KhoiTaoNfcTimer();
         KhoiTaoGiaoDienPhimTat();
+        KhoiTaoGiaoDienNganHang();
 
         _testNfcService.OnTheQuet += OnTestTheQuetTuUsb;
         cboCongUsb.SelectedIndexChanged += cboCongUsb_SelectedIndexChanged;
@@ -300,6 +301,16 @@ public partial class FormCaiDat : Form
         _cauHinh.PhimChoXeRa = cboPhimChoXeRa.SelectedItem?.ToString() ?? "F9";
         _cauHinh.PhimXuLyMatThe = cboPhimXuLyMatThe.SelectedItem?.ToString() ?? "F8";
 
+        // Lưu cấu hình tài khoản ngân hàng (VietQR)
+        if (cboNganHang.SelectedItem is NganHangInfo nh)
+        {
+            _cauHinh.NganHangMa = nh.Ma;
+            _cauHinh.NganHangBin = nh.Bin;
+            _cauHinh.NganHangTen = nh.TenHienThi;
+        }
+        _cauHinh.SoTaiKhoan = txtSoTaiKhoan.Text.Trim().Replace(" ", "");
+        _cauHinh.TenChuTaiKhoan = txtTenChuTaiKhoan.Text.Trim().ToUpperInvariant();
+
         _testNfcService.DungDoc();
         _cauHinh.LuuCauHinh();
 
@@ -373,28 +384,72 @@ public partial class FormCaiDat : Form
         };
     }
 
-    private void btnTabThietBi_Click(object? sender, EventArgs e)
+    private void ChonTabCaiDat(Panel tabHienThi, Button btnActive)
     {
-        pnlTabThietBi.Visible = true;
-        pnlTabPhimTat.Visible = false;
+        Panel[] allPanels = [pnlTabThietBi, pnlTabPhimTat, pnlTabNganHang];
+        Button[] allButtons = [btnTabThietBi, btnTabPhimTat, btnTabNganHang];
 
-        btnTabThietBi.BackColor = Color.FromArgb(5, 150, 105);
-        btnTabThietBi.ForeColor = Color.White;
-
-        btnTabPhimTat.BackColor = Color.FromArgb(30, 41, 59);
-        btnTabPhimTat.ForeColor = Color.FromArgb(148, 163, 184);
+        foreach (var pnl in allPanels) pnl.Visible = (pnl == tabHienThi);
+        foreach (var btn in allButtons)
+        {
+            bool active = (btn == btnActive);
+            btn.BackColor = active ? Color.FromArgb(5, 150, 105) : Color.FromArgb(30, 41, 59);
+            btn.ForeColor = active ? Color.White : Color.FromArgb(148, 163, 184);
+        }
     }
 
-    private void btnTabPhimTat_Click(object? sender, EventArgs e)
+    private void btnTabThietBi_Click(object? sender, EventArgs e) => ChonTabCaiDat(pnlTabThietBi, btnTabThietBi);
+
+    private void btnTabPhimTat_Click(object? sender, EventArgs e) => ChonTabCaiDat(pnlTabPhimTat, btnTabPhimTat);
+
+    private void btnTabNganHang_Click(object? sender, EventArgs e) => ChonTabCaiDat(pnlTabNganHang, btnTabNganHang);
+
+    private void KhoiTaoGiaoDienNganHang()
     {
-        pnlTabThietBi.Visible = false;
-        pnlTabPhimTat.Visible = true;
+        cboNganHang.Items.Clear();
+        cboNganHang.DisplayMember = nameof(NganHangInfo.TenHienThi);
+        foreach (var nh in VietQrHelper.DanhSachNganHang)
+        {
+            cboNganHang.Items.Add(nh);
+        }
 
-        btnTabPhimTat.BackColor = Color.FromArgb(5, 150, 105);
-        btnTabPhimTat.ForeColor = Color.White;
+        int selectedIdx = 0;
+        for (int i = 0; i < cboNganHang.Items.Count; i++)
+        {
+            if (cboNganHang.Items[i] is NganHangInfo item &&
+                (string.Equals(item.Bin, _cauHinh.NganHangBin, StringComparison.OrdinalIgnoreCase) ||
+                 string.Equals(item.Ma, _cauHinh.NganHangMa, StringComparison.OrdinalIgnoreCase)))
+            {
+                selectedIdx = i;
+                break;
+            }
+        }
+        if (cboNganHang.Items.Count > 0) cboNganHang.SelectedIndex = selectedIdx;
 
-        btnTabThietBi.BackColor = Color.FromArgb(30, 41, 59);
-        btnTabThietBi.ForeColor = Color.FromArgb(148, 163, 184);
+        txtSoTaiKhoan.Text = _cauHinh.SoTaiKhoan ?? "";
+        txtTenChuTaiKhoan.Text = _cauHinh.TenChuTaiKhoan ?? "";
+    }
+
+    private void btnXemThuQr_Click(object? sender, EventArgs e)
+    {
+        string stk = txtSoTaiKhoan.Text.Trim().Replace(" ", "");
+        if (string.IsNullOrEmpty(stk))
+        {
+            MessageBox.Show("Vui lòng nhập Số tài khoản trước khi xem thử mã QR!", "Thiếu thông tin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            txtSoTaiKhoan.Focus();
+            return;
+        }
+
+        var nh = cboNganHang.SelectedItem as NganHangInfo ?? VietQrHelper.DanhSachNganHang[0];
+        using var frm = new FormThanhToanQr(
+            nh.TenHienThi,
+            nh.Bin,
+            stk,
+            txtTenChuTaiKhoan.Text.Trim(),
+            10000,
+            "GUI XE TEST VIETQR",
+            choPhepXacNhanChoXeRa: false);
+        frm.ShowDialog(this);
     }
 
     private void btnMacDinhPhimTat_Click(object? sender, EventArgs e)
@@ -550,6 +605,16 @@ public partial class FormCaiDat : Form
     {
         Keys keyCode = keyData & Keys.KeyCode;
         DateTime now = DateTime.Now;
+
+        // Cho phép nhập liệu bình thường trong các ô cấu hình văn bản/số (RTSP, Tài khoản ngân hàng)
+        if (txtRtsp.Focused || txtSoTaiKhoan.Focused || txtTenChuTaiKhoan.Focused || cboNganHang.Focused)
+        {
+            if (keyCode == Keys.Enter || keyCode == Keys.Return)
+            {
+                return true; // Chặn Enter tự đóng form
+            }
+            return base.ProcessCmdKey(ref msg, keyData);
+        }
 
         if (keyCode == Keys.Enter || keyCode == Keys.Return || keyCode == Keys.Tab || (int)keyCode == 10)
         {

@@ -62,6 +62,10 @@ partial class FormTramKiemSoat
         lblTieuDeLichSuRa = new System.Windows.Forms.Label();
         lblThongBaoRa = new System.Windows.Forms.Label();
         btnChoXeRa = new System.Windows.Forms.Button();
+        pnlPhuongThucThanhToan = new System.Windows.Forms.Panel();
+        btnChuyenKhoan = new System.Windows.Forms.Button();
+        btnTienMat = new System.Windows.Forms.Button();
+        lblHinhThucThanhToan = new System.Windows.Forms.Label();
         pnlKhungTienPhi = new System.Windows.Forms.Panel();
         lblSoTienThu = new System.Windows.Forms.Label();
         lblChiTietThoiGian = new System.Windows.Forms.Label();
@@ -97,6 +101,7 @@ partial class FormTramKiemSoat
         pnlLoaiXe.SuspendLayout();
         pnlThaoTacRa.SuspendLayout();
         ((System.ComponentModel.ISupportInitialize)dgvLichSuRa).BeginInit();
+        pnlPhuongThucThanhToan.SuspendLayout();
         pnlKhungTienPhi.SuspendLayout();
         pnlKhungDoiSoat.SuspendLayout();
         pnlKhungBienSoVao.SuspendLayout();
@@ -649,6 +654,7 @@ partial class FormTramKiemSoat
         pnlThaoTacRa.Controls.Add(lblTieuDeLichSuRa);
         pnlThaoTacRa.Controls.Add(lblThongBaoRa);
         pnlThaoTacRa.Controls.Add(btnChoXeRa);
+        pnlThaoTacRa.Controls.Add(pnlPhuongThucThanhToan);
         pnlThaoTacRa.Controls.Add(pnlKhungTienPhi);
         pnlThaoTacRa.Controls.Add(txtMaTheNfcRa);
         pnlThaoTacRa.Controls.Add(lblNhanTheNfcRa);
@@ -673,12 +679,12 @@ partial class FormTramKiemSoat
         dgvLichSuRa.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
         dgvLichSuRa.DefaultCellStyle = dataGridViewCellStyle2;
         dgvLichSuRa.EnableHeadersVisualStyles = false;
-        dgvLichSuRa.Location = new System.Drawing.Point(14, 345);
+        dgvLichSuRa.Location = new System.Drawing.Point(14, 386);
         dgvLichSuRa.Name = "dgvLichSuRa";
         dgvLichSuRa.ReadOnly = true;
         dgvLichSuRa.RowHeadersVisible = false;
         dgvLichSuRa.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-        dgvLichSuRa.Size = new System.Drawing.Size(524, 219);
+        dgvLichSuRa.Size = new System.Drawing.Size(524, 178);
         dgvLichSuRa.TabIndex = 9;
         // 
         // lblTieuDeLichSuRa
@@ -686,7 +692,7 @@ partial class FormTramKiemSoat
         lblTieuDeLichSuRa.AutoSize = true;
         lblTieuDeLichSuRa.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold);
         lblTieuDeLichSuRa.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblTieuDeLichSuRa.Location = new System.Drawing.Point(14, 320);
+        lblTieuDeLichSuRa.Location = new System.Drawing.Point(14, 364);
         lblTieuDeLichSuRa.Name = "lblTieuDeLichSuRa";
         lblTieuDeLichSuRa.Size = new System.Drawing.Size(176, 15);
         lblTieuDeLichSuRa.TabIndex = 8;
@@ -697,9 +703,9 @@ partial class FormTramKiemSoat
         lblThongBaoRa.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
         lblThongBaoRa.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         lblThongBaoRa.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        lblThongBaoRa.Location = new System.Drawing.Point(14, 276);
+        lblThongBaoRa.Location = new System.Drawing.Point(14, 326);
         lblThongBaoRa.Name = "lblThongBaoRa";
-        lblThongBaoRa.Size = new System.Drawing.Size(524, 32);
+        lblThongBaoRa.Size = new System.Drawing.Size(524, 30);
         lblThongBaoRa.TabIndex = 7;
         lblThongBaoRa.Text = "Trạng thái: Sẵn sàng kiểm soát xe ra";
         lblThongBaoRa.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
@@ -714,7 +720,7 @@ partial class FormTramKiemSoat
         btnChoXeRa.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnChoXeRa.Font = new System.Drawing.Font("Segoe UI", 12F, System.Drawing.FontStyle.Bold);
         btnChoXeRa.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        btnChoXeRa.Location = new System.Drawing.Point(14, 218);
+        btnChoXeRa.Location = new System.Drawing.Point(14, 269);
         btnChoXeRa.Name = "btnChoXeRa";
         btnChoXeRa.Size = new System.Drawing.Size(524, 50);
         btnChoXeRa.TabIndex = 6;
@@ -722,6 +728,68 @@ partial class FormTramKiemSoat
         btnChoXeRa.Text = "💰 XÁC NHẬN THU TIỀN && CHO XE RA (Enter / F9)";
         btnChoXeRa.UseVisualStyleBackColor = false;
         btnChoXeRa.Click += btnChoXeRa_Click;
+        // 
+        // pnlPhuongThucThanhToan
+        // 
+        pnlPhuongThucThanhToan.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        pnlPhuongThucThanhToan.BackColor = System.Drawing.Color.FromArgb(24, 33, 56);
+        pnlPhuongThucThanhToan.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        pnlPhuongThucThanhToan.Controls.Add(btnChuyenKhoan);
+        pnlPhuongThucThanhToan.Controls.Add(btnTienMat);
+        pnlPhuongThucThanhToan.Controls.Add(lblHinhThucThanhToan);
+        pnlPhuongThucThanhToan.Location = new System.Drawing.Point(14, 215);
+        pnlPhuongThucThanhToan.Name = "pnlPhuongThucThanhToan";
+        pnlPhuongThucThanhToan.Size = new System.Drawing.Size(524, 46);
+        pnlPhuongThucThanhToan.TabIndex = 10;
+        // 
+        // lblHinhThucThanhToan
+        // 
+        lblHinhThucThanhToan.AutoSize = true;
+        lblHinhThucThanhToan.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        lblHinhThucThanhToan.ForeColor = System.Drawing.Color.FromArgb(203, 213, 225);
+        lblHinhThucThanhToan.Location = new System.Drawing.Point(12, 13);
+        lblHinhThucThanhToan.Name = "lblHinhThucThanhToan";
+        lblHinhThucThanhToan.Size = new System.Drawing.Size(80, 17);
+        lblHinhThucThanhToan.TabIndex = 0;
+        lblHinhThucThanhToan.Text = "Thanh toán:";
+        // 
+        // btnTienMat
+        // 
+        btnTienMat.BackColor = System.Drawing.Color.FromArgb(6, 95, 70);
+        btnTienMat.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnTienMat.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(16, 185, 129);
+        btnTienMat.FlatAppearance.BorderSize = 1;
+        btnTienMat.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(6, 78, 59);
+        btnTienMat.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(4, 120, 87);
+        btnTienMat.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnTienMat.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnTienMat.ForeColor = System.Drawing.Color.White;
+        btnTienMat.Location = new System.Drawing.Point(108, 6);
+        btnTienMat.Name = "btnTienMat";
+        btnTienMat.Size = new System.Drawing.Size(195, 32);
+        btnTienMat.TabIndex = 1;
+        btnTienMat.TabStop = false;
+        btnTienMat.Text = "✓ 💵 Tiền mặt";
+        btnTienMat.UseVisualStyleBackColor = false;
+        // 
+        // btnChuyenKhoan
+        // 
+        btnChuyenKhoan.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+        btnChuyenKhoan.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnChuyenKhoan.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(51, 65, 85);
+        btnChuyenKhoan.FlatAppearance.BorderSize = 1;
+        btnChuyenKhoan.FlatAppearance.MouseDownBackColor = System.Drawing.Color.FromArgb(12, 74, 110);
+        btnChuyenKhoan.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(51, 65, 85);
+        btnChuyenKhoan.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnChuyenKhoan.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnChuyenKhoan.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
+        btnChuyenKhoan.Location = new System.Drawing.Point(313, 6);
+        btnChuyenKhoan.Name = "btnChuyenKhoan";
+        btnChuyenKhoan.Size = new System.Drawing.Size(198, 32);
+        btnChuyenKhoan.TabIndex = 2;
+        btnChuyenKhoan.TabStop = false;
+        btnChuyenKhoan.Text = "🏦 Chuyển khoản (QR)";
+        btnChuyenKhoan.UseVisualStyleBackColor = false;
         // 
         // pnlKhungTienPhi
         // 
@@ -978,6 +1046,8 @@ partial class FormTramKiemSoat
         pnlThaoTacRa.ResumeLayout(false);
         pnlThaoTacRa.PerformLayout();
         ((System.ComponentModel.ISupportInitialize)dgvLichSuRa).EndInit();
+        pnlPhuongThucThanhToan.ResumeLayout(false);
+        pnlPhuongThucThanhToan.PerformLayout();
         pnlKhungTienPhi.ResumeLayout(false);
         pnlKhungTienPhi.PerformLayout();
         pnlKhungDoiSoat.ResumeLayout(false);
@@ -1043,6 +1113,10 @@ partial class FormTramKiemSoat
     private System.Windows.Forms.Label lblNhanTienThu;
     private System.Windows.Forms.Label lblChiTietThoiGian;
     private System.Windows.Forms.Label lblSoTienThu;
+    private System.Windows.Forms.Panel pnlPhuongThucThanhToan;
+    private System.Windows.Forms.Label lblHinhThucThanhToan;
+    private System.Windows.Forms.Button btnTienMat;
+    private System.Windows.Forms.Button btnChuyenKhoan;
     private System.Windows.Forms.Button btnChoXeRa;
     private System.Windows.Forms.Label lblThongBaoRa;
     private System.Windows.Forms.Label lblTieuDeLichSuRa;

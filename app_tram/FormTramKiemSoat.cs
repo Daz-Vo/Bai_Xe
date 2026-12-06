@@ -670,6 +670,14 @@ public partial class FormTramKiemSoat : Form
             pnlKhungTienPhi.Width = w;
             CanChinhKhungTienPhi();
 
+            pnlPhuongThucThanhToan.Width = w;
+            int availW = Math.Max(200, w - 120);
+            int optW = (availW - 10) / 2;
+            btnTienMat.Location = new Point(108, 6);
+            btnTienMat.Size = new Size(optW, 32);
+            btnChuyenKhoan.Location = new Point(108 + optW + 10, 6);
+            btnChuyenKhoan.Size = new Size(optW, 32);
+
             btnChoXeRa.Width = w;
             lblThongBaoRa.Width = w;
             dgvLichSuRa.Width = w;

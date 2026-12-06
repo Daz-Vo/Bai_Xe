@@ -107,7 +107,7 @@ partial class FormDangNhap
         btnThoat.TabIndex = 7;
         btnThoat.Text = "✕ Thoát Ứng Dụng";
         btnThoat.UseVisualStyleBackColor = false;
-        btnThoat.Click += btnThoat_Click;
+        btnThoat.Click += BtnThoat_Click;
         // 
         // btnDangNhap
         // 
@@ -123,7 +123,7 @@ partial class FormDangNhap
         btnDangNhap.TabIndex = 6;
         btnDangNhap.Text = "🔑 ĐĂNG NHẬP VÀO CA TRỰC";
         btnDangNhap.UseVisualStyleBackColor = false;
-        btnDangNhap.Click += btnDangNhap_Click;
+        btnDangNhap.Click += BtnDangNhap_Click;
         // 
         // lblThongBao
         // 
@@ -146,7 +146,7 @@ partial class FormDangNhap
         chkHienMatKhau.TabIndex = 4;
         chkHienMatKhau.Text = "Hiển thị mật khẩu";
         chkHienMatKhau.UseVisualStyleBackColor = true;
-        chkHienMatKhau.CheckedChanged += chkHienMatKhau_CheckedChanged;
+        chkHienMatKhau.CheckedChanged += ChkHienMatKhau_CheckedChanged;
         // 
         // txtMatKhau
         // 
@@ -161,7 +161,7 @@ partial class FormDangNhap
         txtMatKhau.Size = new System.Drawing.Size(400, 29);
         txtMatKhau.TabIndex = 3;
         txtMatKhau.Text = "";
-        txtMatKhau.KeyDown += txtMatKhau_KeyDown;
+        txtMatKhau.KeyDown += TxtMatKhau_KeyDown;
         // 
         // lblMatKhau
         // 
@@ -186,7 +186,7 @@ partial class FormDangNhap
         txtTenDangNhap.Size = new System.Drawing.Size(400, 29);
         txtTenDangNhap.TabIndex = 1;
         txtTenDangNhap.Text = "";
-        txtTenDangNhap.KeyDown += txtTenDangNhap_KeyDown;
+        txtTenDangNhap.KeyDown += TxtTenDangNhap_KeyDown;
         // 
         // lblTenDangNhap
         // 

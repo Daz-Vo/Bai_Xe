@@ -24,9 +24,20 @@ partial class FormCaiDat
         pnlTabBar = new System.Windows.Forms.Panel();
         btnTabThietBi = new System.Windows.Forms.Button();
         btnTabPhimTat = new System.Windows.Forms.Button();
+        btnTabNganHang = new System.Windows.Forms.Button();
         pnlBody = new System.Windows.Forms.Panel();
         pnlTabThietBi = new System.Windows.Forms.Panel();
         pnlTabPhimTat = new System.Windows.Forms.Panel();
+        pnlTabNganHang = new System.Windows.Forms.Panel();
+        grpTaiKhoanNganHang = new System.Windows.Forms.GroupBox();
+        lblNhanNganHang = new System.Windows.Forms.Label();
+        cboNganHang = new System.Windows.Forms.ComboBox();
+        lblNhanSoTaiKhoan = new System.Windows.Forms.Label();
+        txtSoTaiKhoan = new System.Windows.Forms.TextBox();
+        lblNhanChuTaiKhoan = new System.Windows.Forms.Label();
+        txtTenChuTaiKhoan = new System.Windows.Forms.TextBox();
+        btnXemThuQr = new System.Windows.Forms.Button();
+        lblHuongDanNganHang = new System.Windows.Forms.Label();
         grpPhimTatVao = new System.Windows.Forms.GroupBox();
         lblNhanChupAnh = new System.Windows.Forms.Label();
         cboPhimChupAnhVao = new System.Windows.Forms.ComboBox();
@@ -78,6 +89,8 @@ partial class FormCaiDat
         pnlBody.SuspendLayout();
         pnlTabThietBi.SuspendLayout();
         pnlTabPhimTat.SuspendLayout();
+        pnlTabNganHang.SuspendLayout();
+        grpTaiKhoanNganHang.SuspendLayout();
         grpPhimTatVao.SuspendLayout();
         grpPhimTatRa.SuspendLayout();
         pnlPhimTatFooter.SuspendLayout();
@@ -170,6 +183,7 @@ partial class FormCaiDat
         // pnlTabBar
         // 
         pnlTabBar.BackColor = System.Drawing.Color.FromArgb(20, 28, 48);
+        pnlTabBar.Controls.Add(btnTabNganHang);
         pnlTabBar.Controls.Add(btnTabPhimTat);
         pnlTabBar.Controls.Add(btnTabThietBi);
         pnlTabBar.Dock = System.Windows.Forms.DockStyle.Top;
@@ -189,7 +203,7 @@ partial class FormCaiDat
         btnTabThietBi.ForeColor = System.Drawing.Color.White;
         btnTabThietBi.Location = new System.Drawing.Point(16, 7);
         btnTabThietBi.Name = "btnTabThietBi";
-        btnTabThietBi.Size = new System.Drawing.Size(200, 30);
+        btnTabThietBi.Size = new System.Drawing.Size(175, 30);
         btnTabThietBi.TabIndex = 0;
         btnTabThietBi.Text = "⚙️ THIẾT BỊ && LÀN";
         btnTabThietBi.UseVisualStyleBackColor = false;
@@ -203,17 +217,34 @@ partial class FormCaiDat
         btnTabPhimTat.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
         btnTabPhimTat.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
         btnTabPhimTat.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
-        btnTabPhimTat.Location = new System.Drawing.Point(224, 7);
+        btnTabPhimTat.Location = new System.Drawing.Point(199, 7);
         btnTabPhimTat.Name = "btnTabPhimTat";
-        btnTabPhimTat.Size = new System.Drawing.Size(210, 30);
+        btnTabPhimTat.Size = new System.Drawing.Size(195, 30);
         btnTabPhimTat.TabIndex = 1;
         btnTabPhimTat.Text = "⌨️ PHÍM TẮT HỆ THỐNG";
         btnTabPhimTat.UseVisualStyleBackColor = false;
         btnTabPhimTat.Click += btnTabPhimTat_Click;
         // 
+        // btnTabNganHang
+        // 
+        btnTabNganHang.BackColor = System.Drawing.Color.FromArgb(30, 41, 59);
+        btnTabNganHang.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnTabNganHang.FlatAppearance.BorderSize = 0;
+        btnTabNganHang.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnTabNganHang.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnTabNganHang.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
+        btnTabNganHang.Location = new System.Drawing.Point(402, 7);
+        btnTabNganHang.Name = "btnTabNganHang";
+        btnTabNganHang.Size = new System.Drawing.Size(222, 30);
+        btnTabNganHang.TabIndex = 2;
+        btnTabNganHang.Text = "🏦 TÀI KHOẢN NGÂN HÀNG";
+        btnTabNganHang.UseVisualStyleBackColor = false;
+        btnTabNganHang.Click += btnTabNganHang_Click;
+        // 
         // pnlBody
         // 
         pnlBody.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        pnlBody.Controls.Add(pnlTabNganHang);
         pnlBody.Controls.Add(pnlTabPhimTat);
         pnlBody.Controls.Add(pnlTabThietBi);
         pnlBody.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -251,6 +282,141 @@ partial class FormCaiDat
         pnlTabPhimTat.Size = new System.Drawing.Size(640, 484);
         pnlTabPhimTat.TabIndex = 1;
         pnlTabPhimTat.Visible = false;
+        // 
+        // pnlTabNganHang
+        // 
+        pnlTabNganHang.AutoScroll = true;
+        pnlTabNganHang.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        pnlTabNganHang.Controls.Add(grpTaiKhoanNganHang);
+        pnlTabNganHang.Dock = System.Windows.Forms.DockStyle.Fill;
+        pnlTabNganHang.Location = new System.Drawing.Point(0, 0);
+        pnlTabNganHang.Name = "pnlTabNganHang";
+        pnlTabNganHang.Padding = new System.Windows.Forms.Padding(16);
+        pnlTabNganHang.Size = new System.Drawing.Size(640, 484);
+        pnlTabNganHang.TabIndex = 2;
+        pnlTabNganHang.Visible = false;
+        // 
+        // grpTaiKhoanNganHang
+        // 
+        grpTaiKhoanNganHang.BackColor = System.Drawing.Color.FromArgb(28, 37, 65);
+        grpTaiKhoanNganHang.Controls.Add(lblHuongDanNganHang);
+        grpTaiKhoanNganHang.Controls.Add(btnXemThuQr);
+        grpTaiKhoanNganHang.Controls.Add(txtTenChuTaiKhoan);
+        grpTaiKhoanNganHang.Controls.Add(lblNhanChuTaiKhoan);
+        grpTaiKhoanNganHang.Controls.Add(txtSoTaiKhoan);
+        grpTaiKhoanNganHang.Controls.Add(lblNhanSoTaiKhoan);
+        grpTaiKhoanNganHang.Controls.Add(cboNganHang);
+        grpTaiKhoanNganHang.Controls.Add(lblNhanNganHang);
+        grpTaiKhoanNganHang.Dock = System.Windows.Forms.DockStyle.Top;
+        grpTaiKhoanNganHang.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
+        grpTaiKhoanNganHang.ForeColor = System.Drawing.Color.FromArgb(56, 189, 248);
+        grpTaiKhoanNganHang.Location = new System.Drawing.Point(16, 16);
+        grpTaiKhoanNganHang.Name = "grpTaiKhoanNganHang";
+        grpTaiKhoanNganHang.Padding = new System.Windows.Forms.Padding(14);
+        grpTaiKhoanNganHang.Size = new System.Drawing.Size(608, 305);
+        grpTaiKhoanNganHang.TabIndex = 0;
+        grpTaiKhoanNganHang.TabStop = false;
+        grpTaiKhoanNganHang.Text = "  🏦 TÀI KHOẢN NGÂN HÀNG NHẬN THANH TOÁN QR (VIETQR)  ";
+        // 
+        // lblNhanNganHang
+        // 
+        lblNhanNganHang.AutoSize = true;
+        lblNhanNganHang.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular);
+        lblNhanNganHang.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
+        lblNhanNganHang.Location = new System.Drawing.Point(20, 38);
+        lblNhanNganHang.Name = "lblNhanNganHang";
+        lblNhanNganHang.Size = new System.Drawing.Size(145, 17);
+        lblNhanNganHang.TabIndex = 0;
+        lblNhanNganHang.Text = "Ngân hàng hưởng thụ:";
+        // 
+        // cboNganHang
+        // 
+        cboNganHang.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        cboNganHang.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        cboNganHang.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+        cboNganHang.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        cboNganHang.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+        cboNganHang.ForeColor = System.Drawing.Color.White;
+        cboNganHang.FormattingEnabled = true;
+        cboNganHang.Location = new System.Drawing.Point(190, 35);
+        cboNganHang.Name = "cboNganHang";
+        cboNganHang.Size = new System.Drawing.Size(396, 25);
+        cboNganHang.TabIndex = 1;
+        // 
+        // lblNhanSoTaiKhoan
+        // 
+        lblNhanSoTaiKhoan.AutoSize = true;
+        lblNhanSoTaiKhoan.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular);
+        lblNhanSoTaiKhoan.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
+        lblNhanSoTaiKhoan.Location = new System.Drawing.Point(20, 82);
+        lblNhanSoTaiKhoan.Name = "lblNhanSoTaiKhoan";
+        lblNhanSoTaiKhoan.Size = new System.Drawing.Size(112, 17);
+        lblNhanSoTaiKhoan.TabIndex = 2;
+        lblNhanSoTaiKhoan.Text = "Số tài khoản (*):";
+        // 
+        // txtSoTaiKhoan
+        // 
+        txtSoTaiKhoan.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        txtSoTaiKhoan.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        txtSoTaiKhoan.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        txtSoTaiKhoan.Font = new System.Drawing.Font("Segoe UI", 10.5F, System.Drawing.FontStyle.Bold);
+        txtSoTaiKhoan.ForeColor = System.Drawing.Color.FromArgb(56, 189, 248);
+        txtSoTaiKhoan.Location = new System.Drawing.Point(190, 79);
+        txtSoTaiKhoan.Name = "txtSoTaiKhoan";
+        txtSoTaiKhoan.PlaceholderText = "Ví dụ: 0123456789";
+        txtSoTaiKhoan.Size = new System.Drawing.Size(396, 26);
+        txtSoTaiKhoan.TabIndex = 3;
+        // 
+        // lblNhanChuTaiKhoan
+        // 
+        lblNhanChuTaiKhoan.AutoSize = true;
+        lblNhanChuTaiKhoan.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Regular);
+        lblNhanChuTaiKhoan.ForeColor = System.Drawing.Color.FromArgb(226, 232, 240);
+        lblNhanChuTaiKhoan.Location = new System.Drawing.Point(20, 126);
+        lblNhanChuTaiKhoan.Name = "lblNhanChuTaiKhoan";
+        lblNhanChuTaiKhoan.Size = new System.Drawing.Size(128, 17);
+        lblNhanChuTaiKhoan.TabIndex = 4;
+        lblNhanChuTaiKhoan.Text = "Tên chủ tài khoản:";
+        // 
+        // txtTenChuTaiKhoan
+        // 
+        txtTenChuTaiKhoan.Anchor = System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left | System.Windows.Forms.AnchorStyles.Right;
+        txtTenChuTaiKhoan.BackColor = System.Drawing.Color.FromArgb(15, 23, 42);
+        txtTenChuTaiKhoan.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+        txtTenChuTaiKhoan.CharacterCasing = System.Windows.Forms.CharacterCasing.Upper;
+        txtTenChuTaiKhoan.Font = new System.Drawing.Font("Segoe UI", 10F, System.Drawing.FontStyle.Bold);
+        txtTenChuTaiKhoan.ForeColor = System.Drawing.Color.White;
+        txtTenChuTaiKhoan.Location = new System.Drawing.Point(190, 123);
+        txtTenChuTaiKhoan.Name = "txtTenChuTaiKhoan";
+        txtTenChuTaiKhoan.PlaceholderText = "Ví dụ: VO VAN DAT";
+        txtTenChuTaiKhoan.Size = new System.Drawing.Size(396, 25);
+        txtTenChuTaiKhoan.TabIndex = 5;
+        // 
+        // btnXemThuQr
+        // 
+        btnXemThuQr.BackColor = System.Drawing.Color.FromArgb(14, 116, 144);
+        btnXemThuQr.Cursor = System.Windows.Forms.Cursors.Hand;
+        btnXemThuQr.FlatAppearance.BorderSize = 0;
+        btnXemThuQr.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+        btnXemThuQr.Font = new System.Drawing.Font("Segoe UI", 9.5F, System.Drawing.FontStyle.Bold);
+        btnXemThuQr.ForeColor = System.Drawing.Color.White;
+        btnXemThuQr.Location = new System.Drawing.Point(190, 168);
+        btnXemThuQr.Name = "btnXemThuQr";
+        btnXemThuQr.Size = new System.Drawing.Size(235, 36);
+        btnXemThuQr.TabIndex = 6;
+        btnXemThuQr.Text = "📱 Xem thử mã QR VietQR (10.000đ)";
+        btnXemThuQr.UseVisualStyleBackColor = false;
+        btnXemThuQr.Click += btnXemThuQr_Click;
+        // 
+        // lblHuongDanNganHang
+        // 
+        lblHuongDanNganHang.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Italic);
+        lblHuongDanNganHang.ForeColor = System.Drawing.Color.FromArgb(148, 163, 184);
+        lblHuongDanNganHang.Location = new System.Drawing.Point(20, 222);
+        lblHuongDanNganHang.Name = "lblHuongDanNganHang";
+        lblHuongDanNganHang.Size = new System.Drawing.Size(566, 62);
+        lblHuongDanNganHang.TabIndex = 7;
+        lblHuongDanNganHang.Text = "💡 Khi hoạt động ở Làn Ra (Check-Out), nếu chọn hình thức thanh toán [Chuyển khoản], hệ thống sẽ tự động mở cửa sổ hiển thị mã QR chuẩn VietQR với đúng số tiền phí gửi xe và biển số xe.";
         // 
         // grpPhimTatVao
         // 
@@ -884,6 +1050,9 @@ partial class FormCaiDat
         pnlBody.ResumeLayout(false);
         pnlTabThietBi.ResumeLayout(false);
         pnlTabPhimTat.ResumeLayout(false);
+        pnlTabNganHang.ResumeLayout(false);
+        grpTaiKhoanNganHang.ResumeLayout(false);
+        grpTaiKhoanNganHang.PerformLayout();
         grpPhimTatVao.ResumeLayout(false);
         grpPhimTatVao.PerformLayout();
         grpPhimTatRa.ResumeLayout(false);
@@ -909,9 +1078,20 @@ partial class FormCaiDat
     private System.Windows.Forms.Panel pnlTabBar;
     private System.Windows.Forms.Button btnTabThietBi;
     private System.Windows.Forms.Button btnTabPhimTat;
+    private System.Windows.Forms.Button btnTabNganHang;
     private System.Windows.Forms.Panel pnlBody;
     private System.Windows.Forms.Panel pnlTabThietBi;
     private System.Windows.Forms.Panel pnlTabPhimTat;
+    private System.Windows.Forms.Panel pnlTabNganHang;
+    private System.Windows.Forms.GroupBox grpTaiKhoanNganHang;
+    private System.Windows.Forms.Label lblNhanNganHang;
+    private System.Windows.Forms.ComboBox cboNganHang;
+    private System.Windows.Forms.Label lblNhanSoTaiKhoan;
+    private System.Windows.Forms.TextBox txtSoTaiKhoan;
+    private System.Windows.Forms.Label lblNhanChuTaiKhoan;
+    private System.Windows.Forms.TextBox txtTenChuTaiKhoan;
+    private System.Windows.Forms.Button btnXemThuQr;
+    private System.Windows.Forms.Label lblHuongDanNganHang;
     private System.Windows.Forms.GroupBox grpPhimTatVao;
     private System.Windows.Forms.Label lblNhanChupAnh;
     private System.Windows.Forms.ComboBox cboPhimChupAnhVao;

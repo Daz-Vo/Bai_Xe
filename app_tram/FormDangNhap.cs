@@ -45,12 +45,12 @@ public partial class FormDangNhap : Form
         };
     }
 
-    private void chkHienMatKhau_CheckedChanged(object? sender, EventArgs e)
+    private void ChkHienMatKhau_CheckedChanged(object? sender, EventArgs e)
     {
         txtMatKhau.PasswordChar = chkHienMatKhau.Checked ? '\0' : '●';
     }
 
-    private async void btnDangNhap_Click(object? sender, EventArgs e)
+    private async void BtnDangNhap_Click(object? sender, EventArgs e)
     {
         await ThucHienDangNhap();
     }
@@ -102,13 +102,13 @@ public partial class FormDangNhap : Form
         }
     }
 
-    private void btnThoat_Click(object? sender, EventArgs e)
+    private void BtnThoat_Click(object? sender, EventArgs e)
     {
         DialogResult = DialogResult.Cancel;
         Close();
     }
 
-    private async void txtTenDangNhap_KeyDown(object? sender, KeyEventArgs e)
+    private void TxtTenDangNhap_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Enter)
         {
@@ -119,7 +119,7 @@ public partial class FormDangNhap : Form
         }
     }
 
-    private async void txtMatKhau_KeyDown(object? sender, KeyEventArgs e)
+    private async void TxtMatKhau_KeyDown(object? sender, KeyEventArgs e)
     {
         if (e.KeyCode == Keys.Enter)
         {
